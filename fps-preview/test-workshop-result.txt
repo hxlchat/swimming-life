@@ -1,0 +1,16 @@
+PASS plant
+earned 4
+earned 8
+earned 12
+earned 16
+earned 18
+PASS live water loop 18 drops
+PASS personal skill
+rack focus {'id': 'rack', 'distance': 1.886525924695389} [True, False]
+PASS doorway and rack
+forge focus {'id': 'forge', 'distance': 0.7619659250562892} [False, True]
+PASS purchase/equip, no stacked stats
+PASS new tool and growth to seedling
+PASS save/restore skills inventory and growth
+forge focus {'id': 'forge', 'distance': 0.7619659250562892} [False, True]
+PASS isolated upgrade/iron replacement, no page errors
