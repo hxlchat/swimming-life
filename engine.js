@@ -8,10 +8,14 @@ function stats(s){let b=k=>bonus(s,k),gear=D.gear.find(g=>g.id===s.equipped)||D.
 function cost(s,k){return Math.ceil(k.price*Math.pow(1.18,level(s,k.id)))}
 function buy(s,id,count=1){let k=D.skills.find(x=>x.id===id);if(!k)return 0;let n=0;while(n<count&&level(s,id)<k.max&&s.r[k.res]>=cost(s,k)){s.r[k.res]-=cost(s,k);s.skills[id]=level(s,id)+1;n++}if(n&&id==="life")s.health=Math.min(stats(s).hp,s.health+20*n*s.permanent);return n}
 function migrate(s){if(!Number.isFinite(s.water))s.water=s.planted?5:0;if(!Number.isFinite(s.drops))s.drops=Math.round(s.tree/.025);if(!Number.isFinite(s.age))s.age=s.drops*.25;if(!Number.isFinite(s.waterCredit))s.waterCredit=0;return s}
-function plant(s){migrate(s);if(s.planted)return false;s.planted=true;s.tree=0;s.water=10;return true}
+function plant(s){migrate(s);if(s.planted)return false;s.planted=true;s.tree=0;s.water=0;return true}
 function collectWater(s){if(!s.planted)return false;migrate(s);s.water=cap(s.water+stats(s).waterPerClick);return true}
 function stage(s){return s.tree<.1?"沉睡的种子":s.tree<.5?"嫩芽":s.tree<2?"幼苗":s.tree<5?"小树":s.tree<20?"成年树":s.tree<55?"参天大树":s.tree<100?"云端巨树":"世界树"}
 function water(s,n=1){migrate(s);if(!s.planted)return 0;let t=stats(s),used=Math.min(Math.floor(s.water),Math.max(0,Math.floor(n)));if(!used)return 0;s.water-=used;s.drops=cap(s.drops+used);s.age=cap(s.age+used*t.agePerDrop);let before=s.tree;s.tree=cap(s.tree+used*t.growth);add(s,"xp",used*t.xpmult);add(s,"essence",used*.5*s.permanent);add(s,"wood",Math.max(0,Math.floor(s.tree*2)-Math.floor(before*2))*s.permanent);add(s,"gold",used*.25*s.permanent);return used}
+function nearSite(s,id){let p=D.sites[id];return !!p&&Math.hypot(s.position.x-p.x,s.position.z-p.z)<=p.radius}
+function manualCollect(s){if(!nearSite(s,"well"))return false;return collectWater(s)}
+function manualWater(s){if(!nearSite(s,"tree"))return 0;return water(s)}
+function manualPlant(s){if(!nearSite(s,"tree"))return false;return plant(s)}
 function growPrice(s){return 1}
 function grow(s){return water(s,1)>0}
 function gather(s){return collectWater(s)}
@@ -24,7 +28,7 @@ function damagePlayer(s,n,random=Math.random){let t=stats(s);if(random()<t.dodge
 function tick(s,dt,random=Math.random){let t=stats(s);dt*=t.clock;s.elapsed+=dt;if(s.planted){migrate(s);s.water=cap(s.water+t.waterPerSecond*dt);s.waterCredit+=t.autoDrops*dt;let n=Math.floor(s.waterCredit);if(n){s.waterCredit-=n;water(s,n)}for(let k of ["gold","wood","essence","crystal"])add(s,k,t[k]*dt);if(level(s,"convert")){let n=Math.min(s.r.wood,2*dt);s.r.wood-=n;add(s,"essence",n/2)}}s.health=Math.min(t.hp,s.health+t.regen*dt*(s.enemy?.i===3?.35:1));let e=s.enemy;if(!e)return null;e.hp-=t.summon*dt;if(e.hp<=0)return win(s);if(e.i===3){e.phase=e.hp/e.max<.35?3:e.hp/e.max<.7?2:1;e.weak=Math.max(0,e.weak-dt);if(e.windup>0){e.windup-=dt;if(e.windup<=0){if(Math.abs(s.position.x-D.zones[3].x)<2.4)damagePlayer(s,e.atk*2.2,random);e.weak=2} }else{e.charge+=dt;if(e.charge>=Math.max(2,5-e.phase)){e.charge=0;e.windup=1.4}}}e.hit+=dt*(1-t.slow);if(e.hit>=1.6){e.hit-=1.6;if(Math.hypot(s.position.x-D.zones[e.i].x,s.position.z-D.zones[e.i].z)<3.3)damagePlayer(s,e.atk*(e.phase===3?1.4:1),random)}if(s.health<=0){s.health=0;s.enemy=null;s.auto=false;return {death:true}}return null}
 function rebirth(s){if(!s.conquered.includes(s.w)||s.w>=D.worlds.length-1)return false;let keep={...s.skills},r={blood:s.r.blood,soul:s.r.soul,seed:s.r.seed,time:s.r.time,law:s.r.law,divinity:s.r.divinity},p=s.permanent*(2+bonus(s,"inherit")),w=s.w+1,conquered=[...s.conquered],gear=[...s.gear],codex={...s.codex},kills=s.kills;Object.assign(s,fresh(),{w,permanent:p,conquered,skills:keep,gear,codex,kills});Object.assign(s.r,r);s.health=stats(s).hp;return true}
 function offline(s,seconds){if(!level(s,"offline")||!s.planted)return 0;let t=stats(s),dt=Math.min(28800,Math.max(0,seconds));for(let k of ["gold","wood","essence","crystal"])add(s,k,t[k]*dt);return dt}
-return {fresh,migrate,collectWater,water,stage,level,bonus,add,stats,cost,buy,plant,growPrice,grow,gather,available,enemyFor,start,hit,win,damagePlayer,tick,rebirth,offline};
+return {fresh,migrate,nearSite,manualCollect,manualWater,manualPlant,collectWater,water,stage,level,bonus,add,stats,cost,buy,plant,growPrice,grow,gather,available,enemyFor,start,hit,win,damagePlayer,tick,rebirth,offline};
 };
 const ENGINE=makeEngine(typeof DATA==='undefined'?require('./data.js'):DATA);
 if(typeof module!=='undefined')module.exports=ENGINE;

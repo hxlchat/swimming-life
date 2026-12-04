@@ -8,3 +8,5 @@ DATA.branches.push("滴水与岁月");DATA.skills.push(...[
 ["rain","细雨术","xp",35,20,"每秒自动浇水1滴（消耗库存）","autoDrops",1],
 ["years","岁月祝福","essence",15,30,"每滴水积累的模拟树龄+25%","ageBoost",.25]
 ].map(([id,name,res,price,max,desc,stat,value])=>({id,name,res,price,max,desc,stat,value,b:DATA.branches.length-1})));DATA.zones[0].height=2;let trunk=DATA.skills.find(k=>k.id==="trunk");trunk.desc="每级提高每滴水的基础生长效率40%";DATA.skills.find(k=>k.id==="harvest").desc="每5秒自动取水一次";DATA.skills.find(k=>k.id==="autogrow").desc="每2秒自动浇水一滴";
+
+DATA.sites={tree:{x:-2,z:3,radius:1.35},well:{x:2,z:0,radius:1.35}};
