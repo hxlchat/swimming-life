@@ -1,13 +1,29 @@
-# 无尽之种：巨人之上 — 0.1 原型
+# 无尽之种：巨人之上 V0.6 — 渲染迁移阶段
 
-静态浏览器游戏，直接打开 index.html 或使用 GitHub Pages。无安装依赖。
+## 试玩与开发
 
-操作：WASD/方向键/点击地面移动；空格或按住攻击按钮战斗；探索窗口可自动走向区域。种植后可采集、培育，树高解锁区域。技能无前置条件，购买守护契约后开启自动重复战斗。击败巨人后在世界窗口转生。
+GitHub Pages 的 `index.html` 为已测试的 Canvas 兼容入口，存档键保持 `endless-seed-save-v1`。
 
-架构：data.js 数据配置；engine.js 纯数值逻辑；scene.js Canvas 等距2.5D渲染；app.js 交互与存档；style.css HUD与弹窗。
+正式目标架构：Phaser 3.90 / TypeScript / Vite / WebGL，1920×1080 设计分辨率，独立素材、Y 深度排序、相机跟随与缩放、远景视差、浇水粒子及加载进度。`game.html` 是新引擎入口，保留 `engine.js`、`data.js`、`guide.js` 和现有 UI/存档，不重写数值系统。WebGL 初始化失败时自动回退 Canvas，页面 `document.documentElement.dataset.renderer` 可查看实际渲染模式。
 
-测试：node test.js。当前为第一阶段原型，45项科技、10个世界配置与基础转生，十世界共享区域模板；世界独有机制、完整内容量、600技能、完整音频与3D模型、平衡测试尚待迭代。旧游泳版本保留在 archive/swimming-v0.3.5 分支，存档键独立。
+```sh
+npm install
+npm run dev
+npm test
+npm run typecheck
+npm run build
+npm run preview
+```
 
+Vercel 导入 GitHub 仓库即可按 `vercel.json` 安装构建，输出目录 `dist`。Vercel 是不同浏览器来源，首次迁移请从 GitHub Pages 设置导出存档并在 Vercel 导入，LocalStorage 不跨域共享。当前 Vercel 尚未连接。旧版本备份：`archive/seed-v0.5`。
 
-## V0.5 visual tools milestone
-Tool UI: visual.js, visual.css. Original save key and core engine retained. Five new one-time tools are real ENGINE skills, with existing capacity enhancements unchanged. Assets indexed in assets/index.json. The generated atlas is split into 512px WebP canvases (native object detail approx 310px); other images are isolated concept-art crops. Well sprite and ground textures are separate canvas objects. Full independent village background, additional character animation and full 3D scene are still pending.
+## 资产和交互
+
+`assets/index.json` 记录独立素材。新添房屋、水井、栅栏、人物、四种树木阶段、远山背景与更新的地面纹理，均实际用于渲染；远景和材质为无 UI 的环境局部裁切，不是整张概念图。移动 WASD/方向键/点击；F 在相应地点执行种植、取水或浇水。全屏按钮位于顶部。实际工具购买及升级沿用 V0.5。
+
+## 验证与限制
+
+- `npm test` 通过（种植、浇水、成长、购买、距离限制、引导、战斗、转生及旧存档迁移）。
+- Chromium 1920×1080 兼容入口真实交互检查通过（素材以内联方式传输，LocalStorage shim）；新手种植、走到井边取水、回树旁浇水、打开工具窗口。
+- TypeScript 源文件语法转译通过；本环境 DNS 无法连接 npm registry，尚未安装 Phaser/Vite，完整 typecheck、Vite 构建、WebGL 浏览器运行尚未验证。不得把兼容入口截图当成 WebGL 截图。
+- 正式场景仍缺少独立高清完整远景、溪流与碰撞、角色方向序列帧、完整15阶段树木素材、敌人/BOSS美术、声音及正式光照。当前画面未达到最终参考图验收标准；3小时游戏时长尚未验证。
