@@ -2,7 +2,7 @@ const DATA={"worlds":[{"id":0,"name":"云端巨人国","ground":"#84b6b5","sky":
 if(typeof module!=='undefined')module.exports=DATA;
 
 DATA.branches.push("滴水与岁月");DATA.skills.push(...[
-["bucket","木桶","xp",8,30,"每次取水额外+2滴","waterYield",2],
+["bucket","木桶","xp",8,1,"一次性获得木桶，每次取水从1滴提高到3滴","waterYield",2],
 ["rootswater","根须吸水","xp",10,30,"每滴水的生长量+50%","waterGrowth",.5],
 ["dew","晨露收集","essence",12,30,"每秒自动收集0.5滴水","waterProd",.5],
 ["rain","细雨术","xp",35,20,"每秒自动浇水1滴（消耗库存）","autoDrops",1],
@@ -10,3 +10,5 @@ DATA.branches.push("滴水与岁月");DATA.skills.push(...[
 ].map(([id,name,res,price,max,desc,stat,value])=>({id,name,res,price,max,desc,stat,value,b:DATA.branches.length-1})));DATA.zones[0].height=2;let trunk=DATA.skills.find(k=>k.id==="trunk");trunk.desc="每级提高每滴水的基础生长效率40%";DATA.skills.find(k=>k.id==="harvest").desc="每5秒自动取水一次";DATA.skills.find(k=>k.id==="autogrow").desc="每2秒自动浇水一滴";
 
 DATA.sites={tree:{x:-2,z:3,radius:1.35},well:{x:2,z:0,radius:1.35}};
+
+DATA.skills.push({id:"bucketCapacity",name:"水桶容量强化",res:"xp",price:10,max:29,desc:"强化已有工具的盛水效率，每级使单次取水量增加2滴；不是购买新水桶",stat:"waterYield",value:2,b:DATA.branches.length-1});
