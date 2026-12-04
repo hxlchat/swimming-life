@@ -171,6 +171,38 @@ function growthMeshes(x,z){
     sweep(points,points.map((_,j)=>r*(.012+.006*Math.sin(j*.5))),color('a7b777'),5,.06);
    }
   });
+  part('highCanopy',()=>{
+   if(k<6)return;
+   const join=spine(k===6?.70:.57), length=h*.17, deck=add(join,[length,length*.26,-length*.44]);
+   sweep([join,add(join,[length*.44,length*.16,-length*.24]),deck],
+    [r*.24,r*.33,r*.08],rind,16,.22);
+   sweep([add(deck,[-length*.21,-r*.35,0]),deck,add(deck,[length*.23,-r*.18,r*.27])],
+    [r*.18,r*.81,r*.06],color('566744'),16,.27);
+   leaf(deck,.68,length*.83,length*.17,-.1,color('657a4c'));
+   if(k!==7)return;
+   const archWidth=length*.20, archHeight=length*.25;
+   for(let i=0;i<9;i++){
+    const a=i*Math.PI/8,p=add(deck,[archWidth*Math.cos(a),archHeight*Math.sin(a)+r*.4,0]);
+    box(p,[length*.065,length*.05,length*.042],color(i%2?'8b8d73':'7a8170'),-.36);
+   }
+   const cascade=add(deck,[length*.19,-r*.09,-r*.16]);
+   for(let i=0;i<7;i++){
+    const a=add(cascade,[i*.18,0,Math.sin(i)*.22]);
+    const b=add(a,[2.6,-h*.22,-1.6]),c=add(b,[.4,0,.25]);
+    tri(a,b,c,color(i%2?'a2bfc0':'849fa6'));
+   }
+  });
+  part('cloudBanks',()=>{
+   if(k<6)return;
+   for(let layer=0;layer<(k===7?3:2);layer++){
+    const altitude=k===6?31+16*layer:44+31*layer;
+    for(let i=0;i<17;i++){
+     const a=i*2.399+layer*.81,reach=12+(i*11%29);
+     const position=[x+Math.cos(a)*reach+layer*4,altitude+(i*1.72%5),z+Math.sin(a)*reach];
+     ell(position,[7+i%5,1.7+i%4*.44,4+i%6],color(layer%2?'c0d0cd':'cfdbd5'),11,6,.14);
+    }
+   }
+  });
   return {start,end:v.length,parts,radius:r,height:h};
  });
 }
@@ -439,7 +471,7 @@ function createInteraction(mesh, maxRange=2.5){
  const key=(x,z)=>x+','+z;
  for(let i=0;i<G.understory.start;i+=9){
   let x0=Math.floor(Math.min(P[i],P[i+3],P[i+6])/cell),x1=Math.floor(Math.max(P[i],P[i+3],P[i+6])/cell),z0=Math.floor(Math.min(P[i+2],P[i+5],P[i+8])/cell),z1=Math.floor(Math.max(P[i+2],P[i+5],P[i+8])/cell);
-  if(x0>5||x1< -5||z0>5||z1< -5)continue;
+  if(x0>5||x1< -5||z0>5||z1< -5||Math.min(P[i+1],P[i+4],P[i+7])>5)continue;
   for(let x=x0;x<=x1;x++)for(let z=z0;z<=z1;z++){let k=key(x,z),a=grid.get(k);if(!a)grid.set(k,a=[]);a.push(i)}
  }
  function triangle(i,o,d){const ax=P[i],ay=P[i+1],az=P[i+2],bx=P[i+3]-ax,by=P[i+4]-ay,bz=P[i+5]-az,cx=P[i+6]-ax,cy=P[i+7]-ay,cz=P[i+8]-az;
