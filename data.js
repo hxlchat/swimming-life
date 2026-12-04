@@ -12,3 +12,12 @@ DATA.branches.push("滴水与岁月");DATA.skills.push(...[
 DATA.sites={tree:{x:-2,z:3,radius:1.35},well:{x:2,z:0,radius:1.35}};
 
 DATA.skills.push({id:"bucketCapacity",name:"水桶容量强化",res:"xp",price:10,max:29,desc:"强化已有工具的盛水效率，每级使单次取水量增加2滴；不是购买新水桶",stat:"waterYield",value:2,b:DATA.branches.length-1});
+
+// V0.5 tool unlocks use the existing open purchase engine. Bonuses are permanent and cumulative.
+DATA.skills.push(...[
+["ironBucket","铁桶","xp",50,"一次性解锁，强化取水效率，每次额外获得5滴水。","waterYield",5],
+["waterskin","皮水囊","xp",140,"一次性解锁，扩充携水工具，每次额外获得10滴水。","waterYield",10],
+["barrel","大木桶","xp",380,"一次性解锁大型储水设施，每次额外获得25滴水。","waterYield",25],
+["spiritUrn","水灵之壶","xp",1000,"一次性解锁魔法容器，每次额外获得60滴水。","waterYield",60],
+["wateringCan","铁制浇水壶","xp",24,"一次性解锁，精确浇灌根系，每滴生长基础倍率额外+35%。","waterGrowth",.35]
+].map(([id,name,res,price,desc,stat,value])=>({id,name,res,price,desc,stat,value,max:1,b:DATA.branches.length-1})));

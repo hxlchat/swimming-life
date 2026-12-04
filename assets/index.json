@@ -1,0 +1,222 @@
+{
+  "version": "0.5",
+  "assets": [
+    {
+      "path": "assets/buildings/well.webp",
+      "width": 245,
+      "height": 461,
+      "alpha": true,
+      "source": "isolated crop of generated concept art"
+    },
+    {
+      "path": "assets/characters/portrait.webp",
+      "width": 109,
+      "height": 107,
+      "alpha": false,
+      "source": "isolated crop of generated concept art"
+    },
+    {
+      "path": "assets/icons/battle-icon.webp",
+      "width": 64,
+      "height": 51,
+      "alpha": true,
+      "source": "isolated crop of generated concept art"
+    },
+    {
+      "path": "assets/icons/book-icon.webp",
+      "width": 60,
+      "height": 53,
+      "alpha": true,
+      "source": "isolated crop of generated concept art"
+    },
+    {
+      "path": "assets/icons/crystal.webp",
+      "width": 512,
+      "height": 512,
+      "alpha": true,
+      "source": "generated item atlas"
+    },
+    {
+      "path": "assets/icons/essence.webp",
+      "width": 512,
+      "height": 512,
+      "alpha": true,
+      "source": "generated item atlas"
+    },
+    {
+      "path": "assets/icons/gear-icon.webp",
+      "width": 66,
+      "height": 54,
+      "alpha": true,
+      "source": "isolated crop of generated concept art"
+    },
+    {
+      "path": "assets/icons/gold.webp",
+      "width": 512,
+      "height": 512,
+      "alpha": true,
+      "source": "generated item atlas"
+    },
+    {
+      "path": "assets/icons/house-icon.webp",
+      "width": 72,
+      "height": 48,
+      "alpha": true,
+      "source": "isolated crop of generated concept art"
+    },
+    {
+      "path": "assets/icons/quest-icon.webp",
+      "width": 77,
+      "height": 58,
+      "alpha": true,
+      "source": "isolated crop of generated concept art"
+    },
+    {
+      "path": "assets/icons/settings-icon.webp",
+      "width": 68,
+      "height": 56,
+      "alpha": true,
+      "source": "isolated crop of generated concept art"
+    },
+    {
+      "path": "assets/icons/skill-icon.webp",
+      "width": 65,
+      "height": 53,
+      "alpha": true,
+      "source": "isolated crop of generated concept art"
+    },
+    {
+      "path": "assets/icons/tree-icon.webp",
+      "width": 71,
+      "height": 54,
+      "alpha": true,
+      "source": "isolated crop of generated concept art"
+    },
+    {
+      "path": "assets/icons/water.webp",
+      "width": 512,
+      "height": 512,
+      "alpha": true,
+      "source": "generated item atlas"
+    },
+    {
+      "path": "assets/icons/world-icon.webp",
+      "width": 66,
+      "height": 54,
+      "alpha": true,
+      "source": "isolated crop of generated concept art"
+    },
+    {
+      "path": "assets/icons/xp.webp",
+      "width": 512,
+      "height": 512,
+      "alpha": true,
+      "source": "generated item atlas"
+    },
+    {
+      "path": "assets/items/fertilizer.webp",
+      "width": 512,
+      "height": 512,
+      "alpha": true,
+      "source": "generated item atlas"
+    },
+    {
+      "path": "assets/items/seed.webp",
+      "width": 512,
+      "height": 512,
+      "alpha": true,
+      "source": "generated item atlas"
+    },
+    {
+      "path": "assets/textures/grass.webp",
+      "width": 128,
+      "height": 128,
+      "alpha": false,
+      "source": "isolated crop of generated concept art"
+    },
+    {
+      "path": "assets/textures/stone.webp",
+      "width": 128,
+      "height": 128,
+      "alpha": false,
+      "source": "isolated crop of generated concept art"
+    },
+    {
+      "path": "assets/tools/axe.webp",
+      "width": 512,
+      "height": 512,
+      "alpha": true,
+      "source": "generated item atlas"
+    },
+    {
+      "path": "assets/tools/barrel.webp",
+      "width": 512,
+      "height": 512,
+      "alpha": true,
+      "source": "generated item atlas"
+    },
+    {
+      "path": "assets/tools/bucket.webp",
+      "width": 512,
+      "height": 512,
+      "alpha": true,
+      "source": "generated item atlas"
+    },
+    {
+      "path": "assets/tools/iron-bucket.webp",
+      "width": 512,
+      "height": 512,
+      "alpha": true,
+      "source": "generated item atlas"
+    },
+    {
+      "path": "assets/tools/magic-can.webp",
+      "width": 512,
+      "height": 512,
+      "alpha": true,
+      "source": "generated item atlas"
+    },
+    {
+      "path": "assets/tools/pickaxe.webp",
+      "width": 512,
+      "height": 512,
+      "alpha": true,
+      "source": "generated item atlas"
+    },
+    {
+      "path": "assets/tools/spirit-urn.webp",
+      "width": 512,
+      "height": 512,
+      "alpha": true,
+      "source": "generated item atlas"
+    },
+    {
+      "path": "assets/tools/watering-can.webp",
+      "width": 512,
+      "height": 512,
+      "alpha": true,
+      "source": "generated item atlas"
+    },
+    {
+      "path": "assets/tools/waterskin.webp",
+      "width": 512,
+      "height": 512,
+      "alpha": true,
+      "source": "generated item atlas"
+    },
+    {
+      "path": "assets/ui/ornament.webp",
+      "width": 57,
+      "height": 59,
+      "alpha": true,
+      "source": "isolated crop of generated concept art"
+    },
+    {
+      "path": "assets/ui/wood.webp",
+      "width": 172,
+      "height": 163,
+      "alpha": false,
+      "source": "isolated crop of generated concept art"
+    }
+  ]
+}
