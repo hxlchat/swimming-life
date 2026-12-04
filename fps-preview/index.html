@@ -3,11 +3,11 @@
 const PlantGrowth = (() => {
  const stages = [
   [0, 0, 0], [.1, .22, .012], [.5, .9, .025], [2, 2.6, .065],
-  [5, 6.2, .19], [20, 20, .55], [55, 55, 1.2], [100, 100, 2.3]
+  [5, 6.2, .19], [20, 23, .55], [55, 74, 1.22], [100, 168, 2.35]
  ].map(([threshold, height, radius], index) => Object.freeze({index, threshold, height, radius}));
  const stageFor = growth => stages.findLast(stage => growth >= stage.threshold) ?? stages[0];
  const origin = Object.freeze({x: 3.6, z: -.5});
- const collisionRadius = stage => Math.min(stage.radius * 1.5, 3);
+ const collisionRadius = stage => stage.radius * (stage.index >= 6 ? 1.20 : 1.5);
  return Object.freeze({stages: Object.freeze(stages), stageFor, origin, collisionRadius});
 })();
 (function(){
@@ -102,7 +102,7 @@ function growthMeshes(x,z){
  return PlantGrowth.stages.map(({index:k,height:h,radius:r})=>{
   const profile=profiles[k],start=v.length,parts={};
   function part(name, build){const from=v.length;build();parts[name]={start:from,end:v.length};}
-  const spine=t=>add(base,[r*1.35*Math.sin(t*5),h*t,r*.74*Math.sin(t*7)]);
+  const spine=t=>add(base,[r*1.35*Math.sin(t*5)+(k>=6?h*.14*t*t:0),h*t,r*.74*Math.sin(t*7)+(k>=6?h*.042*Math.sin(t*7)*t:0)]);
   const width=t=>r*(1-.94*t)*(.72+.28*Math.exp(-9*t));
   part('stem',()=>{
    if(!k){
@@ -115,7 +115,7 @@ function growthMeshes(x,z){
   });
   part('roots',()=>{
    for(let i=0;i<(profile.roots||0);i++){
-    const a=-1.15+i*2.35/Math.max(1,profile.roots-1),length=r*(2.7+.8*Math.sin(i*4));
+    const a=-1.15+i*2.35/Math.max(1,profile.roots-1),length=r*(2.7+.8*Math.sin(i*4))*(k>=6?2.65:1);
     const points=Array.from({length:10},(_,j)=>{
      const t=j/9,angle=a+.28*Math.sin(t*4+i);const dx=x+Math.cos(angle)*length*t,dz=z+Math.sin(angle)*length*t;
      return [dx,height(dx,dz)+r*(.65*Math.pow(1-t,2)-.08*t),dz];
@@ -130,8 +130,13 @@ function growthMeshes(x,z){
     const root=spine(knot),length=h*(k<3?.44:.14)*(1+.25*Math.sin(i*2));
     const tip=add(root,[Math.cos(angle)*length,length*.23,Math.sin(angle)*length]);
     if(k>=3){
-     const elbow=add(mul(add(root,tip),.5),[0,length*.26,0]);
-     sweep([root,elbow,tip],[width(knot)*.68,width(knot)*.37,.012+width(knot)*.06],rind,10);
+     const arc=Array.from({length:k>=5?9:4},(_,j)=>j);
+     const branch=arc.map((_,j)=>{
+      const t=j/(arc.length-1);
+      return add(root,add(mul(sub(tip,root),t),[Math.sin(Math.PI*t)*length*.11,Math.sin(Math.PI*t)*length*.26,Math.sin(2*t)*length*.13]));
+     });
+     // The elevated branch leaves space for a future walkable surface.
+     sweep(branch,branch.map((_,j)=>width(knot)*(.72-.65*j/(branch.length-1))+.012),rind,k>=5?14:10);
     }
     branches.push({origin:k<3?root:tip,angle,length});
    }
@@ -148,14 +153,24 @@ function growthMeshes(x,z){
   });
   part('vines',()=>{
    for(let i=0;i<(profile.vines||0);i++){
-    const count=44,points=Array.from({length:count+1},(_,j)=>{
+    const count=k>=6?84:44,points=Array.from({length:count+1},(_,j)=>{
      const t=j/count*.91,a=i*2.14+t*(18+i*2),reach=width(t)*(1.21+.19*Math.sin(t*20+i));
      return add(spine(t),[Math.cos(a)*reach,0,Math.sin(a)*reach]);
     });
     sweep(points,points.map((_,j)=>r*(.22-.20*j/count)),color('54683d'),10,.14);
    }
   });
-  part('magic',()=>{});
+  part('magic',()=>{
+   if(k<5)return;
+   for(let i=0;i<profile.vines;i++){
+    const points=Array.from({length:56},(_,j)=>{
+     const t=.01+.83*j/55,a=i*2.14+t*(18+i*2),reach=width(t)*(1.21+.19*Math.sin(t*20+i));
+     const vein=reach+r*(.19-.145*t);
+     return add(spine(t),[Math.cos(a)*vein,0,Math.sin(a)*vein]);
+    });
+    sweep(points,points.map((_,j)=>r*(.012+.006*Math.sin(j*.5))),color('a7b777'),5,.06);
+   }
+  });
   return {start,end:v.length,parts,radius:r,height:h};
  });
 }
