@@ -1,5 +1,5 @@
 {
-  "name": "endless-seed", "version": "0.6.0", "private": true,
+  "name": "endless-seed", "version": "0.6.1", "private": true,
   "scripts": {"dev": "vite --open /game.html", "build": "vite build && node scripts/finalize-build.cjs", "preview": "vite preview", "test": "node test.js", "typecheck": "tsc --noEmit"},
   "dependencies": {"phaser": "3.90.0"},
   "devDependencies": {"typescript": "5.8.3", "vite": "6.3.5", "@types/node": "22.15.3"},

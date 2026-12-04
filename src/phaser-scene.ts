@@ -1,8 +1,9 @@
 import Phaser from 'phaser';
 import {WIDTH,HEIGHT,UNIT,project,unproject,treeStage} from './contracts';
-import type {GameData,CoreEngine,ScenePort,GameState,Point} from './contracts';
+import type {GameData,CoreEngine,ScenePort,GameState,Point,PlayerMotion} from './contracts';
 const assets={house:'buildings/cottage',well:'buildings/well-v2',fence:'buildings/fence',hero:'characters/villager',sprout:'trees/sprout',sapling:'trees/sapling',mature:'trees/mature',ancient:'trees/ancient',seed:'items/seed',grass:'textures/grass',stone:'textures/stone',water:'icons/water',far:'backgrounds/far-valley'};
 const assetURL=(p:string)=>new URL('assets/'+p+'.webp',document.baseURI).href;
+const directions=["south","southwest","west","northwest","north","northeast","east","southeast"];
 type Sprite=Phaser.GameObjects.Image;
 const rgb=(s:string)=>Phaser.Display.Color.HexStringToColor(s).color;
 export async function createPhaserScene(host:HTMLElement,D:GameData,E:CoreEngine,onProgress:(n:number)=>void):Promise<ScenePort>{
@@ -13,9 +14,9 @@ export async function createPhaserScene(host:HTMLElement,D:GameData,E:CoreEngine
   class Village extends Phaser.Scene{
    player!:Sprite;tree!:Sprite;plot!:Phaser.GameObjects.Ellipse;ground!:Sprite;shadow!:Phaser.GameObjects.Ellipse;treeName!:Phaser.GameObjects.Text;sky!:Sprite;
    mobs: {body:Phaser.GameObjects.Container;hp:Phaser.GameObjects.Rectangle;name:Phaser.GameObjects.Text;ring:Phaser.GameObjects.Ellipse}[]=[];
-   cam:Point={x:-3,z:0};elapsed=0;lastWorld=-1;lastHeight=-1;ready=false;
+   walkDir=0;walkPhase=0;cam:Point={x:-3,z:0};elapsed=0;lastWorld=-1;lastHeight=-1;ready=false;
    constructor(){super('Village')}
-   preload(){this.load.on('progress',(p:number)=>onProgress(p));this.load.on('loaderror',(file:Phaser.Loader.File)=>fail(new Error('Asset missing: '+file.key)));for(const [key,path] of Object.entries(assets))this.load.image(key,assetURL(path))}
+   preload(){this.load.on('progress',(p:number)=>onProgress(p));this.load.on('loaderror',(file:Phaser.Loader.File)=>fail(new Error('Asset missing: '+file.key)));for(const [key,path] of Object.entries(assets))this.load.image(key,assetURL(path));for(const dir of directions)this.load.spritesheet("walk-"+dir,assetURL("characters/walk-"+dir),{frameWidth:128,frameHeight:128})}
    text(x:number,y:number,label:string,color='#fce7ae'){return this.add.text(x,y,label,{fontFamily:'system-ui, sans-serif',fontSize:'20px',fontStyle:'bold',color,stroke:'#1a251d',strokeThickness:5,align:'center'}).setOrigin(.5,1).setDepth(5000)}
    place(key:string,x:number,z:number,height:number){const p=project({x,z}),im=this.add.image(p.x,p.y,key).setOrigin(.5,1);this.size(im,height);im.setDepth(p.y);return im}
    size(im:Sprite,height:number){const h=height*UNIT;im.setDisplaySize(h*im.width/im.height,h)}
@@ -35,9 +36,9 @@ export async function createPhaserScene(host:HTMLElement,D:GameData,E:CoreEngine
     for(const [i,z] of D.zones.entries()){const p=project(z),boss=i===3,sz=boss?85:35;const ring=this.add.ellipse(p.x,p.y,UNIT*2.6,UNIT*1.1,0xd5ba65,.18).setDepth(p.y-.2);const body=this.add.container(p.x,p.y).setDepth(p.y);const torso=this.add.ellipse(0,-sz*.85,sz*.9,sz*1.5,boss?0x75617c:0x89664e);const head=this.add.circle(0,-sz*1.65,sz*.27,0xc4a384);body.add([torso,head]);const hp=this.add.rectangle(p.x,p.y-sz*2.1,sz*1.2,6,0xd75e58).setDepth(4500);const name=this.text(p.x,p.y-sz*2.2,z.name);this.mobs.push({body,hp,name,ring})}
     this.shadow=this.add.ellipse(0,0,UNIT*.64,UNIT*.28,0x142c21,.38);this.player=this.place('hero',-3,0,1.65);this.cameras.main.centerOn(project(this.cam).x,project(this.cam).y);this.ready=true;settled=true;clearTimeout(timer);onProgress(1);resolve(this.port());
    }catch(e){fail(e)}}
-   port():ScenePort{return {draw:(s,dt,moving,attacking)=>this.renderState(s,dt,moving,attacking),float:(x,z,t,c)=>this.floating(x,z,t,c),drop:(x,z,from)=>this.water(x,z,from),pick:(x,y)=>this.pickWorld(x,y),pickSite:(x,y)=>this.siteAt(x,y),resize:()=>{}}}
-   renderState(s:GameState,dt:number,moving:boolean,attacking:boolean){if(!this.ready)return;this.elapsed+=dt;const p=project(s.position);this.cam.x+=(s.position.x-this.cam.x)*Math.min(1,dt*3);this.cam.z+=(s.position.z-this.cam.z)*Math.min(1,dt*3);const cp=project(this.cam),camera=this.cameras.main;camera.setZoom(Math.max(.7,1-Math.log1p(s.tree)*.035));camera.centerOn(cp.x,cp.y);
-    this.player.setPosition(p.x,p.y-(moving?Math.abs(Math.sin(this.elapsed*11))*4:0)).setDepth(p.y).setAngle(attacking?12:moving?Math.sin(this.elapsed*10)*3:0);this.shadow.setPosition(p.x,p.y).setDepth(p.y-.1);
+   port():ScenePort{return {draw:(s,dt,moving,attacking,motion)=>this.renderState(s,dt,moving,attacking,motion),float:(x,z,t,c)=>this.floating(x,z,t,c),drop:(x,z,from)=>this.water(x,z,from),pick:(x,y)=>this.pickWorld(x,y),pickSite:(x,y)=>this.siteAt(x,y),resize:()=>{}}}
+   renderState(s:GameState,dt:number,moving:boolean,attacking:boolean,motion?:PlayerMotion){if(!this.ready)return;this.elapsed+=dt;const p=project(s.position);this.cam.x+=(s.position.x-this.cam.x)*Math.min(1,dt*3);this.cam.z+=(s.position.z-this.cam.z)*Math.min(1,dt*3);const cp=project(this.cam),camera=this.cameras.main;camera.setZoom(Math.max(.7,1-Math.log1p(s.tree)*.035));camera.centerOn(cp.x,cp.y);
+    if(motion?.moving){const angle=Math.atan2((motion.dx+motion.dz)*.42,(motion.dx-motion.dz)*.87);const octant=Math.round(angle/(Math.PI/4));this.walkDir=(6+octant+8)%8;this.walkPhase+=Math.hypot(motion.dx,motion.dz)*3.125}else this.walkPhase=0;this.player.setTexture("walk-"+directions[this.walkDir],Math.floor(this.walkPhase)%8).setDisplaySize(1.75*UNIT,1.75*UNIT).setPosition(p.x,p.y-UNIT*.03).setDepth(p.y).setAngle(0);this.shadow.setPosition(p.x,p.y).setDepth(p.y-.1);
     if(s.w!==this.lastWorld){this.lastWorld=s.w;this.ground.setTint(s.w===0?0xffffff:rgb(D.worlds[s.w].ground));camera.setBackgroundColor(D.worlds[s.w].sky)}
     const st=treeStage(s.tree),tp=project(D.sites.tree);this.tree.setVisible(s.planted);if(this.tree.texture.key!==st.key)this.tree.setTexture(st.key);this.size(this.tree,st.height);this.tree.setAngle(Math.sin(this.elapsed*1.4)*.5);this.treeName.setPosition(tp.x,tp.y-(s.planted?st.height*UNIT:UNIT)-8).setText(s.planted?`${E.stage(s)} · ${s.tree.toFixed(2)}m`:'种植点');
     for(const [i,m] of this.mobs.entries()){const ok=E.available(s,i),e=s.enemy?.i===i?s.enemy:null;m.body.setVisible(ok);m.hp.setVisible(ok).setScale(e?Math.max(0,e.hp/e.max):1,1);m.name.setVisible(ok||s.tree>=2).setText((ok?'':'未解锁 · ')+D.zones[i].name+(e?.windup?' · 重击预警':''));m.ring.setVisible(ok||s.tree>=2).setFillStyle(e?.windup?0xe0523d:0xd5ba65,e?.windup ? .5 : ok ? .18 : .08)}

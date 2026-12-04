@@ -1,5 +1,5 @@
 {
-  "version": "0.6",
+  "version": "0.6.1",
   "assets": [
     {
       "path": "assets/buildings/well.webp",
@@ -291,6 +291,78 @@
       "alpha": false,
       "source": "clean isolated environmental crop of AI artwork; no UI",
       "usage": "distant sky and forest scenery only"
+    },
+    {
+      "path": "assets/characters/walk-south.webp",
+      "width": 1024,
+      "height": 128,
+      "alpha": true,
+      "source": "AI-generated directional walking sheet, aligned and compressed",
+      "usage": "Canvas and Phaser movement; 8 frames of 128x128",
+      "direction": "south"
+    },
+    {
+      "path": "assets/characters/walk-southwest.webp",
+      "width": 1024,
+      "height": 128,
+      "alpha": true,
+      "source": "AI-generated directional walking sheet, aligned and compressed",
+      "usage": "Canvas and Phaser movement; 8 frames of 128x128",
+      "direction": "southwest"
+    },
+    {
+      "path": "assets/characters/walk-west.webp",
+      "width": 1024,
+      "height": 128,
+      "alpha": true,
+      "source": "AI-generated directional walking sheet, aligned and compressed",
+      "usage": "Canvas and Phaser movement; 8 frames of 128x128",
+      "direction": "west"
+    },
+    {
+      "path": "assets/characters/walk-northwest.webp",
+      "width": 1024,
+      "height": 128,
+      "alpha": true,
+      "source": "AI-generated directional walking sheet, aligned and compressed",
+      "usage": "Canvas and Phaser movement; 8 frames of 128x128",
+      "direction": "northwest"
+    },
+    {
+      "path": "assets/characters/walk-north.webp",
+      "width": 1024,
+      "height": 128,
+      "alpha": true,
+      "source": "AI-generated directional walking sheet, aligned and compressed",
+      "usage": "Canvas and Phaser movement; 8 frames of 128x128",
+      "direction": "north"
+    },
+    {
+      "path": "assets/characters/walk-northeast.webp",
+      "width": 1024,
+      "height": 128,
+      "alpha": true,
+      "source": "AI-generated directional walking sheet, aligned and compressed",
+      "usage": "Canvas and Phaser movement; 8 frames of 128x128",
+      "direction": "northeast"
+    },
+    {
+      "path": "assets/characters/walk-east.webp",
+      "width": 1024,
+      "height": 128,
+      "alpha": true,
+      "source": "AI-generated directional walking sheet, aligned and compressed",
+      "usage": "Canvas and Phaser movement; 8 frames of 128x128",
+      "direction": "east"
+    },
+    {
+      "path": "assets/characters/walk-southeast.webp",
+      "width": 1024,
+      "height": 128,
+      "alpha": true,
+      "source": "AI-generated directional walking sheet, aligned and compressed",
+      "usage": "Canvas and Phaser movement; 8 frames of 128x128",
+      "direction": "southeast"
     }
   ],
   "style": "semi-realistic medieval fantasy, warm daylight, fixed oblique perspective"

@@ -2,7 +2,7 @@ import type {GameData,CoreEngine,ScenePort} from './contracts';
 declare const DATA:GameData;declare const ENGINE:CoreEngine;
 const label=document.getElementById('boot-label')!;const progress=document.getElementById('boot-bar') as HTMLProgressElement;
 const host=document.getElementById('scene')!;
-function script(name:string):Promise<void>{return new Promise((resolve,reject)=>{const el=document.createElement('script');el.src=new URL(name,document.baseURI).href+'?v=seed06';el.onload=()=>resolve();el.onerror=()=>reject(new Error('无法加载 '+name));document.body.append(el)})}
+function script(name:string):Promise<void>{return new Promise((resolve,reject)=>{const el=document.createElement('script');el.src=new URL(name,document.baseURI).href+'?v=seed061';el.onload=()=>resolve();el.onerror=()=>reject(new Error('无法加载 '+name));document.body.append(el)})}
 async function boot(){
  for(const name of ['data.js','engine.js','guide.js','visual.js'])await script(name);
  label.textContent='正在加载 WebGL 渲染器与村庄素材…';
