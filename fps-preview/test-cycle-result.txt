@@ -1,0 +1,12 @@
+START CPU 3D compatibility []
+PASS WASD
+PASS plant/equip
+well focus {'id': 'well', 'distance': 1.5765744817006266}
+PASS stow/cancel/full/fill
+ray {'aim': 'plot', 'point': [3.6, 0.391597127321071, -0.47915350031644466], 'origin': [3.49, 0.9654365355637778, 0.36814556345155747], 'hit': {'index': 6763401, 'point': [3.6, 0.39159712732107066, -0.4791535003164452], 'distance': 1.0292265882275264, 'target': {'id': 'plot', 'label': '种植地', 'range': 2.5, 'matches': None, 'interact': None}}}
+after pour 0.1 4
+PASS 4 drops sprout
+PASS invalid pour
+PASS repeat cycle/fast click
+PASS reload resources/pose/stage
+PASS v1 migration/collision bounds; no page errors
