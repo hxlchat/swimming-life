@@ -48,3 +48,28 @@
 - 28 增加顺风偏移、叶片逆光染色、木质细纹、低强度法纹出光、高层云受光与最多 32 个空间粒子。CPU 保留基础几何照明。静态构建通过，完整体积光与 Bloom 尚未实现。
 
 - 29 高冠使用距离驱动的低细分叶片 LOD。阶段网格首次出现时上传 GPU；软件路径仅变换可见阶段。高空与远景装饰不进入近地碰撞热路径。GPU 缓冲仍预留完整空间；实例化叶片与按区卸载待续。
+- 30 增加独立的 Playwright 成长验收脚本，夹具只注入测试浏览器。生产构建保留原首页，并输出 /fps-preview/。修复巨型主茎遮挡土壤造成的有效浇水困难，低处茎基可承接水流，距离、耗水、经验与成长沿用原规则。加入分段视锥裁剪和阶段过渡中的碰撞半径插值。
+
+第四阶段构建及验收命令：
+
+```sh
+npm test
+npm run typecheck
+node fps-preview/test-equipment.cjs
+node 3d-first-person/source/test-camera.cjs
+node fps-preview/build-preview.cjs
+npm run build
+npm run preview -- --host 0.0.0.0 --port 3000
+# 另一个终端，使用安装了 Python Playwright 与 Chromium 的环境
+python fps-preview/test-growth.py --screenshots /tmp/endless-seed-growth
+```
+
+试玩直接访问 `/fps-preview/`。生产构建内的独立 HTML 可另存后使用本地 HTTP 服务打开。此分支以 `test/3d-first-person` 的任务 20 存档为基准；Web 预览的不同来源仍使用各自的 localStorage。
+
+第四阶段验证记录：
+
+- 八个正式阶段在 Chromium WebGL2（SwiftShader）逐级加载，检查模型、相机眼高、地面碰撞、入口通行和持久化阈值。发现世界树圆形碰撞侵占取水站位，已改为与茎基轮廓匹配的非对称占地。分段裁剪、林下叶片实例化与高冠低细分叶片接入运行画面。
+- Chromium 软件渲染路径复验真实按键、浇灌触发阶段过渡、最大阶段取水和根部浇水。世界树在 100 米时实际消耗一滴水后读回 100.025 米及 1 XP。640×360 静止视角 12 帧间隔中位数约 33.4 ms，仅供本机器参考。
+- 旧工坊浏览器回归通过种植、18 滴浇水、个人技能、开门及工具架交互、铁匠铺购买装备、幼苗成长、存读档、木桶强化和铁壶切换。原引擎测试、26 项装备/数值断言、相机测试、TypeScript 检查、独立预览和 Vite 构建通过。
+- 闭环数值、原阶段阈值与存档格式均沿用已有定义。程序化美术已集成。完整体积光、高冠叶片实例化、分区域独立加载卸载及真机 GPU 性能矩阵仍待验证或实现。
+- 本地生产产物 `/fps-preview/` 返回 HTTP 200。当前云网络访问 Vercel API 返回 HTTP 403，未部署 Vercel 或验证外部试玩地址。
