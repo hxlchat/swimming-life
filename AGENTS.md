@@ -3,3 +3,9 @@
 在修改本仓库前，阅读并遵循 [endless-seed-development Skill](.agents/skills/endless-seed-development/SKILL.md) 中的完整开发规范。
 
 以用户当前明确任务为范围，不自动执行 Skill 中的后续建议。保留无关功能与现有存档；按用户已授权的提交与发布流程执行。测试、构建、实机验收和部署状态必须如实报告。
+
+## 真3D重构任务
+
+进行用户明确授权的3D迁移阶段前，另须阅读 [endless-seed-3d-migration Skill](.agents/skills/endless-seed-3d-migration/SKILL.md) 中的完整规范。针对3D迁移任务，该规范优先于通用 Skill 中不兼容的2.5D/Phaser技术及美术要求；通用 Skill 中其余适用的要求继续有效。当前2D/2.5D稳定版本不因新增规范而改变。
+
+3D迁移优先采用 Babylon.js + TypeScript + Vite，在独立3D开发分支实施，保留原有业务逻辑、数值和存档。每次只执行用户明确授权的一个阶段，实际运行验证后独立提交并推送测试分支，提供试玩版本供验收；未经用户确认，不开始下一阶段，不合并到稳定分支。
