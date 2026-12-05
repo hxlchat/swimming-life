@@ -19,3 +19,6 @@
 |Grass Medium 01|https://polyhaven.com/a/grass_medium_01|CC0|草叶模型候选|未下载；未使用|
 
 建议初始贴图采用 1K 源文件；实际运行时尺寸须按现有 CPU/GPU 预算测量后决定。非金属金属度为零；不以程序化噪声冒充下载文件。现有原创程序化资产及旧 2D 资源不计入新增第三方资产清单。
+
+## 导入工具
+`scripts/import_polyhaven.py` 已提交。真实成功获取的原始文件将保存在 `fps-preview/pro-art/source/`，生成的 `fps-preview/pro-art-import.json` 包含逐图 URL、许可、尺寸、字节数及 SHA256。该报告仅在至少一个完整材质成功导入后产生，默认视觉状态 pending。当前四套实际请求均 DNS 失败，仍无新增第三方实际使用资产；测试合成图不进入仓库或游戏。
