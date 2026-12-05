@@ -99,3 +99,7 @@
 ## 全项目专业美术资产重构（test/pro-art-assets）
 - 继承 test/watering-vfx，已完成源码/既有进度初审、候选 CC0 资源许可核验及 ART_REFACTOR_PLAN.md、ASSET_MANIFEST.md；完整目录及实际视觉审计待完成。
 - 容器无法解析 github.com、api.polyhaven.com、ambientcg.com，未取得资源文件或完整本地工作树。本次未改游戏运行时、未运行游戏、未做新截图或性能测试；不把之前的测试当作本次验收。八阶段仍待实际执行与验证。稳定分支和原测试分支未改。
+
+### 专业美术重构增量：第一阶段贴图导入管线
+- 新增 scripts/import_polyhaven.py；1K 原图官方 API 下载、哈希校验、缓存、RGB/法线/粗糙度/AO/高度打包，独立生成预览及资源元数据；CPU/GPU 接入采用精确源码锚点替换，保留原 fps-preview/index.html。当前九处锚点均唯一。非完整 GLB 导入、HDRI 或全项目美术升级。
+- 本地同版 Python 语法、合成材质打包、湿土、模拟官方元数据/PNG/校验和/错误拦截测试通过。实际四套请求全部 DNS 失败，退出码1且无新预览；二进制下载备用路径亦失败。未运行游戏、新截图、GPU/性能或玩法回归；未验收。未修改游戏数值、存档、原入口和其他分支。
