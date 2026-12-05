@@ -1,0 +1,276 @@
+{
+  "atlas_resolution": 256,
+  "assets": [
+    {
+      "asset": "leafy_grass",
+      "license": "CC0",
+      "license_url": "https://polyhaven.com/license",
+      "asset_url": "https://polyhaven.com/a/leafy_grass",
+      "layers": [
+        1
+      ],
+      "maps": [
+        {
+          "map": "color",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/png/1k/leafy_grass/leafy_grass_diff_1k.png",
+          "path": "fps-preview/pro-art/source/leafy_grass/color.png",
+          "bytes": 5913007,
+          "resolution": [
+            1024,
+            1024
+          ],
+          "sha256": "2a4356e6aef5db70bb803a31fa265321b733b1f77c7c80ac26ae9aa0552f345d"
+        },
+        {
+          "map": "normal",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/png/1k/leafy_grass/leafy_grass_nor_gl_1k.png",
+          "path": "fps-preview/pro-art/source/leafy_grass/normal.png",
+          "bytes": 6111876,
+          "resolution": [
+            1024,
+            1024
+          ],
+          "sha256": "7cba8d8a3cbd14663fd974b73ecebcbb42e0cc258d912867e9dd67a5582ca4d9"
+        },
+        {
+          "map": "rough",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/png/1k/leafy_grass/leafy_grass_rough_1k.png",
+          "path": "fps-preview/pro-art/source/leafy_grass/rough.png",
+          "bytes": 2444449,
+          "resolution": [
+            1024,
+            1024
+          ],
+          "sha256": "3b2e89d11950b1ea33731514eff86ed211f4e2e7af3b4be4a2deb6bb8a1cba84"
+        },
+        {
+          "map": "ao",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/png/1k/leafy_grass/leafy_grass_ao_1k.png",
+          "path": "fps-preview/pro-art/source/leafy_grass/ao.png",
+          "bytes": 2018347,
+          "resolution": [
+            1024,
+            1024
+          ],
+          "sha256": "529ecd598fd16824cfc67bfb5891709a5b323e0f627ca6ddfb44fe8e166489d1"
+        },
+        {
+          "map": "height",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/png/1k/leafy_grass/leafy_grass_disp_1k.png",
+          "path": "fps-preview/pro-art/source/leafy_grass/height.png",
+          "bytes": 1896460,
+          "resolution": [
+            1024,
+            1024
+          ],
+          "sha256": "6e77cbd0c745bf02700dc235ac107083be788c23ac1d8a9d86e56863eecbc537"
+        }
+      ]
+    },
+    {
+      "asset": "dirt_floor",
+      "license": "CC0",
+      "license_url": "https://polyhaven.com/license",
+      "asset_url": "https://polyhaven.com/a/dirt_floor",
+      "layers": [
+        2,
+        12
+      ],
+      "maps": [
+        {
+          "map": "color",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/png/1k/dirt_floor/dirt_floor_diff_1k.png",
+          "path": "fps-preview/pro-art/source/dirt_floor/color.png",
+          "bytes": 5746384,
+          "resolution": [
+            1024,
+            1024
+          ],
+          "sha256": "93ab3485c6d4de3a04ded4035dd9eecd268087e62ca88f30578630ae1bbd5eba"
+        },
+        {
+          "map": "normal",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/png/1k/dirt_floor/dirt_floor_nor_gl_1k.png",
+          "path": "fps-preview/pro-art/source/dirt_floor/normal.png",
+          "bytes": 5892641,
+          "resolution": [
+            1024,
+            1024
+          ],
+          "sha256": "be9a1f51360e7bd44e65b34840408a1dfc48f8d1f3d5d9de79b658dfe83d21cc"
+        },
+        {
+          "map": "rough",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/png/1k/dirt_floor/dirt_floor_rough_1k.png",
+          "path": "fps-preview/pro-art/source/dirt_floor/rough.png",
+          "bytes": 2336546,
+          "resolution": [
+            1024,
+            1024
+          ],
+          "sha256": "b4232b4e0cf8a8c5f88ac3925b8dcc4f1b20784f4369f7c53af301a09b1abaf4"
+        },
+        {
+          "map": "ao",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/png/1k/dirt_floor/dirt_floor_ao_1k.png",
+          "path": "fps-preview/pro-art/source/dirt_floor/ao.png",
+          "bytes": 2542347,
+          "resolution": [
+            1024,
+            1024
+          ],
+          "sha256": "8ca3fcc1c65f7b13d732af9746989f864b1f4aed4c50b87b9861d0fa3a61ab2e"
+        },
+        {
+          "map": "height",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/png/1k/dirt_floor/dirt_floor_disp_1k.png",
+          "path": "fps-preview/pro-art/source/dirt_floor/height.png",
+          "bytes": 2404795,
+          "resolution": [
+            1024,
+            1024
+          ],
+          "sha256": "1a1def3f7a2bad5ebaed19fa7c7efdf923437a7427bf0a1da38dbd65be661419"
+        }
+      ]
+    },
+    {
+      "asset": "mossy_rock",
+      "license": "CC0",
+      "license_url": "https://polyhaven.com/license",
+      "asset_url": "https://polyhaven.com/a/mossy_rock",
+      "layers": [
+        4
+      ],
+      "maps": [
+        {
+          "map": "color",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/png/1k/mossy_rock/mossy_rock_diff_1k.png",
+          "path": "fps-preview/pro-art/source/mossy_rock/color.png",
+          "bytes": 2286174,
+          "resolution": [
+            1024,
+            1024
+          ],
+          "sha256": "f829810c87e0cc54dda4b9cb03eeca703ec53e9cc7e6820cf0936f89b3e2cfa6"
+        },
+        {
+          "map": "normal",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/png/1k/mossy_rock/mossy_rock_nor_gl_1k.png",
+          "path": "fps-preview/pro-art/source/mossy_rock/normal.png",
+          "bytes": 2154481,
+          "resolution": [
+            1024,
+            1024
+          ],
+          "sha256": "08b01ee4387e4bb3433f901c62acc40d4be8d6d4a481e5fb508400cb4664d82e"
+        },
+        {
+          "map": "rough",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/png/1k/mossy_rock/mossy_rock_rough_1k.png",
+          "path": "fps-preview/pro-art/source/mossy_rock/rough.png",
+          "bytes": 740983,
+          "resolution": [
+            1024,
+            1024
+          ],
+          "sha256": "ed620db809bf72088bc4b5d6dbc48298256a4997a51aca929a54c1824301e9c5"
+        },
+        {
+          "map": "ao",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/png/1k/mossy_rock/mossy_rock_ao_1k.png",
+          "path": "fps-preview/pro-art/source/mossy_rock/ao.png",
+          "bytes": 845250,
+          "resolution": [
+            1024,
+            1024
+          ],
+          "sha256": "03d69f9736aae1b65935736ad56ac6927664ba1e081b0c177ff1286a9a54e54d"
+        },
+        {
+          "map": "height",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/png/1k/mossy_rock/mossy_rock_disp_1k.png",
+          "path": "fps-preview/pro-art/source/mossy_rock/height.png",
+          "bytes": 1848751,
+          "resolution": [
+            1024,
+            1024
+          ],
+          "sha256": "fa0d663a55bd984bfc91426b2466a6cdac2b60756abe74b31129b35abd65462e"
+        }
+      ]
+    },
+    {
+      "asset": "bark_brown_01",
+      "license": "CC0",
+      "license_url": "https://polyhaven.com/license",
+      "asset_url": "https://polyhaven.com/a/bark_brown_01",
+      "layers": [
+        8
+      ],
+      "maps": [
+        {
+          "map": "color",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/png/1k/bark_brown_01/bark_brown_01_diff_1k.png",
+          "path": "fps-preview/pro-art/source/bark_brown_01/color.png",
+          "bytes": 2235035,
+          "resolution": [
+            1024,
+            1024
+          ],
+          "sha256": "37be9755b9eb02e9df1a1e5a06ea17d5a58161ce76024b5d9ad85b8bca3606e1"
+        },
+        {
+          "map": "normal",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/png/1k/bark_brown_01/bark_brown_01_nor_gl_1k.png",
+          "path": "fps-preview/pro-art/source/bark_brown_01/normal.png",
+          "bytes": 2313976,
+          "resolution": [
+            1024,
+            1024
+          ],
+          "sha256": "1d35617ca492eef42b85d877ef99a3a78389920858e37ffadf8f874fa3f18983"
+        },
+        {
+          "map": "rough",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/png/1k/bark_brown_01/bark_brown_01_rough_1k.png",
+          "path": "fps-preview/pro-art/source/bark_brown_01/rough.png",
+          "bytes": 1783164,
+          "resolution": [
+            1024,
+            1024
+          ],
+          "sha256": "7c58dc22fb622f44c59d15a5f076d4651a81d24bbe7f40c1bada42604766f9d4"
+        },
+        {
+          "map": "ao",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/png/1k/bark_brown_01/bark_brown_01_ao_1k.png",
+          "path": "fps-preview/pro-art/source/bark_brown_01/ao.png",
+          "bytes": 1002316,
+          "resolution": [
+            1024,
+            1024
+          ],
+          "sha256": "ffb39f251abf02cc74de6898057150cc1168d03834f5c038e76ca65941967abd"
+        },
+        {
+          "map": "height",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/png/1k/bark_brown_01/bark_brown_01_disp_1k.png",
+          "path": "fps-preview/pro-art/source/bark_brown_01/height.png",
+          "bytes": 1911139,
+          "resolution": [
+            1024,
+            1024
+          ],
+          "sha256": "3c84b1ddafeddd3352558be6c1a267119462fb87e601ffc4fc284b84d412a5b0"
+        }
+      ]
+    }
+  ],
+  "failures": [],
+  "visual_validation": "pending",
+  "preview": "fps-preview/pro-art-preview.html",
+  "build_deployment": "dpl_4ie9pQbhtWpBa5cQ9h5TLHTnGnBv",
+  "source_files_location": "Vercel build workspace only; not committed to GitHub",
+  "preview_url": "https://endless-seed-3d-preview-1k2g51ndw-hxlchat-8425s-projects.vercel.app"
+}
