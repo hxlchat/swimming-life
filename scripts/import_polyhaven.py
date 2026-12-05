@@ -22,7 +22,9 @@ def get(url, limit=LIMIT):
     return data
 
 def select(files, names):
-    for name in names:
+    keys = {str(key).casefold(): key for key in files}
+    for alias in names:
+        name = keys.get(alias.casefold(), alias)
         formats = files.get(name,{}).get('1k',{})
         for ext in ('png','jpg','jpeg'):
             entry = formats.get(ext)
@@ -33,14 +35,14 @@ def select(files, names):
 def load_maps(asset, root):
     files = json.loads(get('https://api.polyhaven.com/files/'+asset, 4*1024*1024))
     maps, records = {}, []
-    specs = {'color':('diff',),'normal':('nor_gl',),'rough':('rough',),'ao':('ao',),'height':('disp',)}
+    specs = {'color':('diffuse','diff','color','albedo'),'normal':('nor_gl','normal_gl'),'rough':('rough','roughness'),'ao':('ao','ambient_occlusion'),'height':('disp','displacement','height')}
     for kind, names in specs.items():
         found = select(files,names)
         if not found:
-            if kind in ('color','normal','rough'): raise ValueError('Required map missing: '+kind)
+            if kind in ('color','normal','rough'): raise ValueError('Required map missing: '+kind+'; available keys: '+', '.join(files.keys()))
             continue
         name,ext,entry = found
-        path=root/asset/(name+'.'+ext)
+        path=root/asset/(kind+'.'+ext)
         expected=int(entry['size'])
         if expected<1 or expected>LIMIT: raise ValueError('Invalid map size')
         data=path.read_bytes() if path.is_file() and path.stat().st_size==expected else b''
