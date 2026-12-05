@@ -22,3 +22,9 @@
 
 ## 导入工具
 `scripts/import_polyhaven.py` 已提交。真实成功获取的原始文件将保存在 `fps-preview/pro-art/source/`，生成的 `fps-preview/pro-art-import.json` 包含逐图 URL、许可、尺寸、字节数及 SHA256。该报告仅在至少一个完整材质成功导入后产生，默认视觉状态 pending。当前四套实际请求均 DNS 失败，仍无新增第三方实际使用资产；测试合成图不进入仓库或游戏。
+
+## 2026-12-05：Vercel 专业材质试玩构建成功
+- 本地 DNS 仍失败；改用现有 Vercel 项目独立 Preview 构建。首次失败（API Diffuse 字段不兼容），已在 700a227 修复大小写与字段别名。
+- 第二次构建 READY，4 套 CC0 材质、20 张 1024×1024 原始贴图共 54,428,121 字节，经官方元数据尺寸/MD5 核验并记录 SHA256；生成 256×256 运行时五层专业纹理（草、土、湿土、石、树皮），零下载失败。
+- 试玩地址：https://endless-seed-3d-preview-1k2g51ndw-hxlchat-8425s-projects.vercel.app 。HTTP 200，返回约 5.40MB 自包含 HTML，确认包含游戏及专业材质数据；三段内联脚本 node --check 通过。详细资源记录见 fps-preview/pro-art-import-record.json；原始贴图位于构建工作区，未提交 GitHub，运行时数据随部署 HTML 分发。
+- 本地网络限制仍阻止实际浏览器/GPU/性能及交互测试；尚未视觉验收，不计为全部阶段完成。未覆盖原游戏入口、稳定分支或生产域名；独立域名存档不共享，Vercel 预览可能要求登录。
