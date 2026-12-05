@@ -32,3 +32,9 @@
 - 新增 `scripts/import_polyhaven.py`，通过 Poly Haven 官方文件 API 选择 1K diffuse、nor_gl、rough；按可用性读取 AO、displacement，校验官方尺寸/MD5 与实际图片大小，保存 SHA256、来源 URL、CC0 许可及路径。支持草/土/石/树皮四套，土额外产生湿土层。生成独立 `fps-preview/pro-art-preview.html`，不修改原入口；实际资源文件不存在时不生成预览。默认 256 运行纹理，128/512 可选，尚未验证启动耗时及显存。
 - 已对当前 `fps-preview/index.html` 的 9 个接入锚点逐个确认唯一；本地同版脚本 Python 编译、合成图片 RGB/rough/AO/wet 打包、数据长度、模拟官方元数据下载/缓存、PNG 解码、错误哈希拒绝、空预览与重复锚点防护通过。未取得实际资源，未运行生成的渲染器或进行 GLSL/浏览器/性能/回归验收。
 - 实际尝试四套官方 API 均 DNS 失败；官方 Dirt Floor 下载链接及备用下载工具亦失败。阶段一由单纯计划推进至导入器实现，尚未完成任何正式美术阶段。其他七阶段未实施。
+
+## 2026-12-05：Vercel 专业材质试玩构建成功
+- 本地 DNS 仍失败；改用现有 Vercel 项目独立 Preview 构建。首次失败（API Diffuse 字段不兼容），已在 700a227 修复大小写与字段别名。
+- 第二次构建 READY，4 套 CC0 材质、20 张 1024×1024 原始贴图共 54,428,121 字节，经官方元数据尺寸/MD5 核验并记录 SHA256；生成 256×256 运行时五层专业纹理（草、土、湿土、石、树皮），零下载失败。
+- 试玩地址：https://endless-seed-3d-preview-1k2g51ndw-hxlchat-8425s-projects.vercel.app 。HTTP 200，返回约 5.40MB 自包含 HTML，确认包含游戏及专业材质数据；三段内联脚本 node --check 通过。详细资源记录见 fps-preview/pro-art-import-record.json；原始贴图位于构建工作区，未提交 GitHub，运行时数据随部署 HTML 分发。
+- 本地网络限制仍阻止实际浏览器/GPU/性能及交互测试；尚未视觉验收，不计为全部阶段完成。未覆盖原游戏入口、稳定分支或生产域名；独立域名存档不共享，Vercel 预览可能要求登录。
