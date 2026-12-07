@@ -40,6 +40,9 @@ namespace Conbini
         private float spawnClock, transferClock, workerClock, cashClock, resetClock;
         private int order;
         private bool dragging, touchInput;
+        private bool closeView=true;
+        private Vector3 cameraFocus=new(5.5f,0,5.5f);
+        private static readonly Vector3 CameraOffset=new(15,20,15);
         private Vector2 anchor, pointer;
         private GameObject world;
         private string cashText = "";
@@ -130,7 +133,7 @@ namespace Conbini
                 Box(t,"POS screen",9.8f,1.36f,4.88f,.38f,.24f,.04f,"#B2E8CF");
             }
             cam=new GameObject("Store Camera").AddComponent<Camera>(); cam.tag="MainCamera";
-            cam.orthographic=true; cam.clearFlags=CameraClearFlags.SolidColor; cam.backgroundColor=C("#D8EADF");
+            cam.orthographic=true;cam.orthographicSize=4.65f; cam.clearFlags=CameraClearFlags.SolidColor; cam.backgroundColor=C("#D8EADF");
             cam.transform.position=new(20.5f,20,20.5f); cam.transform.LookAt(new Vector3(5.5f,0,5.5f));
             cam.nearClipPlane=.1f;cam.farClipPlane=100;cam.allowMSAA=true;
             cam.gameObject.AddComponent<AudioListener>();
@@ -322,7 +325,7 @@ namespace Conbini
         private void Update()
         {
             float dt=Mathf.Min(Time.deltaTime,.05f);if(dt<=0)return;
-            cam.orthographicSize=Mathf.Max(6.6f,7.9f/cam.aspect);
+            UpdateCamera(dt);
             player.moving=false;worker.moving=false;
             foreach(var a in customers)a.moving=false;
             var input=ReadMovement();
@@ -384,6 +387,16 @@ namespace Conbini
                 if(p.name=="Carry"&&p.type==AnimatorControllerParameterType.Bool)a.animator.SetBool(p.name,carry);
             }
         }
+        private void UpdateCamera(float dt)
+        {
+            // Orthographic view preserves the controls' camera-relative direction.
+            float size=closeView?Mathf.Max(4.65f,3.6f/cam.aspect):Mathf.Max(6.6f,7.9f/cam.aspect);
+            Vector3 target=closeView?new Vector3(player.position.x,0,player.position.y):new Vector3(5.5f,0,5.5f);
+            float blend=1-Mathf.Exp(-dt*5f);
+            cameraFocus=Vector3.Lerp(cameraFocus,target,blend);
+            cam.orthographicSize=Mathf.Lerp(cam.orthographicSize,size,blend);
+            cam.transform.position=cameraFocus+CameraOffset;
+        }
         private float UIScale=>Mathf.Min(Screen.width/850f,Screen.height/580f);
         private float UIW=>Screen.width/UIScale;
         private float UIH=>Screen.height/UIScale;
@@ -407,6 +420,7 @@ namespace Conbini
             Vector2 ui=new(pos.x/UIScale,(Screen.height-pos.y)/UIScale);
             if(down){
                 if(ui.y>UIH-77){int i=Mathf.Clamp(Mathf.FloorToInt(ui.x/(UIW/4)),0,3);if(state.Buy(i)){RebuildObstacles();state.Save();Sound(upgradeSound);}}
+                else if(ui.y>=10&&ui.y<48&&ui.x>=10&&ui.x<115){closeView=!closeView;}
                 else if(ui.y<48&&ui.x>UIW-190&&ui.x<=UIW-100){muted=!muted;PlayerPrefs.SetInt("ConbiniMute",muted?1:0);if(!muted)Sound(pickSound);}
                 else if(ui.y<48&&ui.x>UIW-100){if(resetClock>0)ResetGame();else resetClock=2;}
                 else if(ui.y>90){anchor=pos;dragging=true;}
@@ -439,7 +453,8 @@ namespace Conbini
             panel.normal.textColor=Color.white;
             if(panelTexture==null){panelTexture=new Texture2D(1,1);panelTexture.SetPixel(0,0,C("#FFF8E9"));panelTexture.Apply();}
             GUI.DrawTexture(new Rect(10,10,w-20,76),panelTexture);
-            GUI.Label(new Rect(16,10,w-216,35),"CONBINI RUSH  •  V0.2",label);
+            GUI.Box(new Rect(16,10,95,35),closeView?"Full view":"Close view",panel);
+            GUI.Label(new Rect(115,10,w-310,35),"CONBINI RUSH  •  V0.2.1",label);
             GUI.Label(new Rect(14,45,w-28,33),$"¥ {state.money}    |    Carry {StoreState.Total(state.bag)}/{state.cap}    |    Sold {state.sold}",label);
             GUI.Box(new Rect(w-190,10,85,35),muted?"Sound off":"Sound on",panel);
             GUI.Box(new Rect(w-100,10,85,35),resetClock>0?"Again?":"Reset",panel);
