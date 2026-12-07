@@ -1,7 +1,7 @@
 name: Conbini Unity Web preview
 on:
   push:
-    branches: [unity-rebuild]
+    branches: [unity-rebuild, unity-art-v02]
     paths:
       - 'conbini-unity/**'
       - '.github/workflows/conbini-unity-web.yml'
@@ -10,7 +10,7 @@ permissions:
   contents: read
 jobs:
   web:
-    if: github.ref == 'refs/heads/unity-rebuild'
+    if: github.ref == 'refs/heads/unity-rebuild' || github.ref == 'refs/heads/unity-art-v02'
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
