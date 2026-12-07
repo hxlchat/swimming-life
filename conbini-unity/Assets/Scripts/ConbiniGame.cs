@@ -40,7 +40,11 @@ namespace Conbini
         private float spawnClock, transferClock, workerClock, cashClock, resetClock;
         private int order;
         private bool dragging, touchInput;
-        private Vector2 anchor, pointer;
+        private Vector2 anchor, pointer, dragMovement;
+        private Vector3 cameraFollowVelocity;
+        private Texture2D joystickCircle;
+        private float JoystickRadius => Mathf.Max(32f, 60f*UIScale);
+        private static readonly Vector3 CameraOffset = new(15f,20f,15f);
         private GameObject world;
         private string cashText = "";
         private enum Mode { Browse, Queue, Celebrate, Exit }
@@ -67,6 +71,7 @@ namespace Conbini
             worker = MakeActor("Restocker", new(3.6f,4.7f), "#E9AA56", workerPrefab, 1);
             worker.root.SetActive(state.worker);
             ApplyStock();
+            UpdateCamera(true);
         }
         private static Color C(string hex) { ColorUtility.TryParseHtmlString(hex, out var c); return c; }
         private Material Mat(string hex)
@@ -322,7 +327,6 @@ namespace Conbini
         private void Update()
         {
             float dt=Mathf.Min(Time.deltaTime,.05f);if(dt<=0)return;
-            cam.orthographicSize=Mathf.Max(6.6f,7.9f/cam.aspect);
             player.moving=false;worker.moving=false;
             foreach(var a in customers)a.moving=false;
             var input=ReadMovement();
@@ -368,6 +372,14 @@ namespace Conbini
             foreach(var a in customers){SetCarried(a,a.product==0?1:0,a.product==1?1:0);Animate(a);}
             ApplyStock();cashClock-=dt;resetClock-=dt;
         }
+        private void LateUpdate() { UpdateCamera(false); }
+        private void UpdateCamera(bool snap)
+        {
+            if(cam==null||player==null)return;
+            cam.orthographicSize=Mathf.Max(4.8f,5.4f/Mathf.Max(.1f,cam.aspect));
+            var target=new Vector3(player.position.x,.35f,player.position.y)+CameraOffset;
+            cam.transform.position=snap?target:Vector3.SmoothDamp(cam.transform.position,target,ref cameraFollowVelocity,.12f,Mathf.Infinity,Time.unscaledDeltaTime);
+        }
         private void Animate(Actor a)
         {
             a.root.transform.position=new(a.position.x,.04f,a.position.y);
@@ -400,7 +412,8 @@ namespace Conbini
             }
 #elif ENABLE_LEGACY_INPUT_MANAGER
             keys=new((Input.GetKey(KeyCode.D)||Input.GetKey(KeyCode.RightArrow)?1:0)-(Input.GetKey(KeyCode.A)||Input.GetKey(KeyCode.LeftArrow)?1:0),(Input.GetKey(KeyCode.W)||Input.GetKey(KeyCode.UpArrow)?1:0)-(Input.GetKey(KeyCode.S)||Input.GetKey(KeyCode.DownArrow)?1:0));
-            if(Input.touchCount>0){var t=Input.GetTouch(0);pos=t.position;down=t.phase==TouchPhase.Began;up=t.phase==TouchPhase.Ended||t.phase==TouchPhase.Canceled;pressed=!up;}
+            if(Input.touchCount>0){var t=Input.GetTouch(0);pos=t.position;down=t.phase==TouchPhase.Began;up=t.phase==TouchPhase.Ended||t.phase==TouchPhase.Canceled;pressed=!up;touchInput=pressed;}
+            else if(touchInput){up=true;touchInput=false;}
             else{pos=Input.mousePosition;pressed=Input.GetMouseButton(0);down=Input.GetMouseButtonDown(0);up=Input.GetMouseButtonUp(0);}
 #endif
             pointer=pos;
@@ -409,10 +422,20 @@ namespace Conbini
                 if(ui.y>UIH-77){int i=Mathf.Clamp(Mathf.FloorToInt(ui.x/(UIW/4)),0,3);if(state.Buy(i)){RebuildObstacles();state.Save();Sound(upgradeSound);}}
                 else if(ui.y<48&&ui.x>UIW-190&&ui.x<=UIW-100){muted=!muted;PlayerPrefs.SetInt("ConbiniMute",muted?1:0);if(!muted)Sound(pickSound);}
                 else if(ui.y<48&&ui.x>UIW-100){if(resetClock>0)ResetGame();else resetClock=2;}
-                else if(ui.y>90){anchor=pos;dragging=true;}
+                else if(ui.y>90){anchor=pos;dragging=true;dragMovement=Vector2.zero;}
             }
-            if(up||!pressed)dragging=false;
-            if(dragging&&pressed)keys+=Vector2.ClampMagnitude((pos-anchor)/(45*UIScale),1);
+            if(up||!pressed){dragging=false;dragMovement=Vector2.zero;}
+            if(dragging&&pressed){
+                float radius=JoystickRadius;
+                var delta=pos-anchor;
+                // Floating origin follows excess travel, so reversing does not require a long drag back.
+                if(delta.sqrMagnitude>radius*radius){anchor=pos-delta.normalized*radius;delta=pos-anchor;}
+                float magnitude=Mathf.Clamp01(delta.magnitude/radius);
+                const float deadZone=.08f;
+                var desired=magnitude<=deadZone?Vector2.zero:delta.normalized*((magnitude-deadZone)/(1f-deadZone));
+                dragMovement=desired==Vector2.zero?Vector2.zero:Vector2.Lerp(dragMovement,desired,1f-Mathf.Exp(-Time.unscaledDeltaTime/.035f));
+                keys+=dragMovement;
+            }
             return Vector2.ClampMagnitude(keys,1);
         }
         private void ResetGame()
@@ -439,7 +462,7 @@ namespace Conbini
             panel.normal.textColor=Color.white;
             if(panelTexture==null){panelTexture=new Texture2D(1,1);panelTexture.SetPixel(0,0,C("#FFF8E9"));panelTexture.Apply();}
             GUI.DrawTexture(new Rect(10,10,w-20,76),panelTexture);
-            GUI.Label(new Rect(16,10,w-216,35),"CONBINI RUSH  •  V0.2",label);
+            GUI.Label(new Rect(16,10,w-216,35),"CONBINI RUSH  •  V0.2.1",label);
             GUI.Label(new Rect(14,45,w-28,33),$"¥ {state.money}    |    Carry {StoreState.Total(state.bag)}/{state.cap}    |    Sold {state.sold}",label);
             GUI.Box(new Rect(w-190,10,85,35),muted?"Sound off":"Sound on",panel);
             GUI.Box(new Rect(w-100,10,85,35),resetClock>0?"Again?":"Reset",panel);
@@ -463,18 +486,37 @@ namespace Conbini
             if(cashClock>0)WorldLabel(register,cashText,label,1.5f+(1.1f-cashClock));
             if(dragging){
                 var p=new Vector2(anchor.x/UIScale,(Screen.height-anchor.y)/UIScale);
-                var d=Vector2.ClampMagnitude((pointer-anchor)/UIScale,45);
-                GUI.Box(new Rect(p.x-45,p.y-45,90,90),"");
-                GUI.Box(new Rect(p.x+d.x-15,p.y-d.y-15,30,30),"");
+                float radius=JoystickRadius/UIScale;
+                var d=Vector2.ClampMagnitude((pointer-anchor)/UIScale,radius);
+                DrawJoystickDisc(p,radius,new Color(.48f,.50f,.52f,.28f));
+                DrawJoystickDisc(new Vector2(p.x+d.x,p.y-d.y),radius*.34f,new Color(.65f,.67f,.69f,.80f));
             }
             GUI.matrix=prior;
         }
+        private void DrawJoystickDisc(Vector2 center,float radius,Color tint)
+        {
+            if(joystickCircle==null){
+                const int n=96;
+                joystickCircle=new Texture2D(n,n,TextureFormat.RGBA32,false){name="Joystick circle",filterMode=FilterMode.Bilinear,wrapMode=TextureWrapMode.Clamp};
+                var pixels=new Color32[n*n];
+                for(int y=0;y<n;y++)for(int x=0;x<n;x++){
+                    float d=Vector2.Distance(new Vector2(x+.5f,y+.5f),new Vector2(n*.5f,n*.5f));
+                    pixels[y*n+x]=new Color32(255,255,255,(byte)Mathf.RoundToInt(255f*Mathf.Clamp01(n*.5f-d)));
+                }
+                joystickCircle.SetPixels32(pixels);joystickCircle.Apply(false,true);
+            }
+            var prior=GUI.color;GUI.color=tint;
+            GUI.DrawTexture(new Rect(center.x-radius,center.y-radius,radius*2,radius*2),joystickCircle);
+            GUI.color=prior;
+        }
+        private void OnApplicationFocus(bool focused){if(!focused){dragging=false;touchInput=false;dragMovement=Vector2.zero;}}
+        private void OnDestroy(){if(joystickCircle!=null)Destroy(joystickCircle);}
         private void WorldLabel(Vector2 p,string text,GUIStyle style,float elevation=.12f)
         {
             var v=cam.WorldToScreenPoint(new Vector3(p.x,elevation,p.y));
             if(v.z>0)GUI.Label(new Rect(v.x/UIScale-95,(Screen.height-v.y)/UIScale-12,190,24),text,style);
         }
-        private void OnApplicationPause(bool paused){if(paused&&state!=null)state.Save();}
+        private void OnApplicationPause(bool paused){if(paused){dragging=false;touchInput=false;dragMovement=Vector2.zero;if(state!=null)state.Save();}}
         private void OnApplicationQuit(){if(state!=null)state.Save();}
     }
 }
