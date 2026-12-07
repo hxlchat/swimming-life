@@ -54,6 +54,11 @@ namespace Conbini.Editor
                 if(!Application.isBatchMode&&!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo())return;
                 EditorSceneManager.OpenScene(ScenePath);
             }
+            var activeGame=UnityEngine.Object.FindFirstObjectByType<ConbiniGame>();
+            if(activeGame==null)throw new UnityEditor.Build.BuildFailedException("Conbini Game missing from scene.");
+            OpenCharacterSetup.Apply(activeGame);
+            EditorSceneManager.MarkSceneDirty(activeGame.gameObject.scene);
+            EditorSceneManager.SaveScene(activeGame.gameObject.scene);
             EditorBuildSettings.scenes=new[]{new EditorBuildSettingsScene(ScenePath,true)};
             AssetDatabase.SaveAssets();
             Debug.Log("Conbini scene ready. Enter Play mode. For mobile input accept the Input System activation prompt or set Active Input Handling to Input System Package (New) / Both.");
