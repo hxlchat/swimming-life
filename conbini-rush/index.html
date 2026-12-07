@@ -343,7 +343,21 @@ $('asset-open').onclick=()=>{$('asset-panel').hidden=false};
 $('asset-select').onclick=()=>$('asset-file').click();
 $('asset-later').onclick=()=>{$('asset-panel').hidden=true};
 $('asset-file').onchange=e=>{if(e.target.files[0])importPack(e.target.files[0]);e.target.value=''};
-cachedZip().then(blob=>{if(blob){$('asset-panel').hidden=false;importPack(blob,true)}else $('asset-panel').hidden=false}).catch(()=>{$('asset-panel').hidden=false});
+// Project-owned asset library takes precedence over a user's manual upload.
+async function autoLoadArt(){
+ try{
+  const response=await fetch('./assets/mini-shop_2.1.zip',{cache:'force-cache'});
+  if(response.ok){
+   const blob=await response.blob();
+   if(blob.size>10000 && new Uint8Array(await blob.slice(0,4).arrayBuffer())[0]===80){
+    $('asset-panel').hidden=false;await importPack(blob,true);if(artPack)return;
+   }
+  }
+ }catch(e){console.info('Bundled asset library not present',e)}
+ try{const blob=await cachedZip();if(blob){$('asset-panel').hidden=false;await importPack(blob,true);if(artPack)return}}catch(e){console.info('No cached asset library',e)}
+ $('asset-panel').hidden=false;
+}
+autoLoadArt();
 
 let uiClock=1;engine.runRenderLoop(()=>{let dt=Math.min(.05,engine.getDeltaTime()/1000);tick(dt);draw();uiClock+=dt;if(uiClock>.15){uiClock=0;ui()}});
 })();
