@@ -1,1 +1,0 @@
-(()=>{const button=document.getElementById('fullscreen');if(!button)return;button.onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch{button.textContent='浏览器不支持全屏'}};document.addEventListener('fullscreenchange',()=>button.textContent=document.fullscreenElement?'退出全屏':'全屏')})();

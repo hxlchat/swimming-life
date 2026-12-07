@@ -1,7 +1,12 @@
 {
-  "name": "endless-seed", "version": "0.6.1", "private": true,
-  "scripts": {"dev": "vite --open /game.html", "build": "vite build && node scripts/finalize-build.cjs", "preview": "vite preview", "test": "node test.js", "typecheck": "tsc --noEmit"},
-  "dependencies": {"phaser": "3.90.0"},
-  "devDependencies": {"typescript": "5.8.3", "vite": "6.3.5", "@types/node": "22.15.3"},
-  "engines": {"node": ">=20"}
+  "name": "conbini-rush",
+  "version": "0.2.0",
+  "private": true,
+  "scripts": {
+    "dev": "vite --open /",
+    "build": "vite build && node scripts/finalize-build.cjs",
+    "preview": "vite preview"
+  },
+  "devDependencies": { "vite": "6.3.5" },
+  "engines": { "node": ">=20" }
 }
