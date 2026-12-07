@@ -55,6 +55,58 @@ jobs:
               print(f'Imported {count} FBX assets from Kenney CC0 package')
           PY
           printf '%s\n' 'Kenney Mini Characters — CC0 1.0' 'https://kenney.nl/assets/mini-characters' 'https://creativecommons.org/publicdomain/zero/1.0/' > conbini-unity/Assets/ThirdParty/KenneyMiniCharacters/LICENSE.txt
+      - name: Fetch CC0 shop, food, UI and interface audio
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import io, re, zipfile, urllib.request, urllib.parse
+          from pathlib import Path, PurePosixPath
+          packs = [
+              ('KenneyShop','mini-shop',['https://cdn.codexve.cn/kenney-mini-shop/mini-shop.zip','https://opengameart.org/sites/default/files/kenney_mini-market.zip'],{'.fbx','.png','.jpg','.jpeg'}),
+              ('KenneyFood','food-kit',['https://opengameart.org/sites/default/files/kenney_food-kit.zip'],{'.fbx','.png','.jpg','.jpeg'}),
+              ('KenneyUI','ui-pack',['https://opengameart.org/sites/default/files/kenney_ui-pack.zip'],{'.png'}),
+              ('KenneyAudio','interface-sounds',['https://kenney.nl/media/pages/assets/interface-sounds/fa43c1dd4d-1677589452/kenney_interface-sounds.zip','https://opengameart.org/sites/default/files/kenney_interfaceSounds.zip'],{'.ogg','.wav'})
+          ]
+          def fetch(url):
+              req=urllib.request.Request(url,headers={'User-Agent':'Mozilla/5.0 Conbini CC0 asset importer'})
+              with urllib.request.urlopen(req,timeout=45) as r:
+                  data=r.read(80_000_001)
+              if len(data)>80_000_000: raise ValueError('archive too large')
+              return data
+          for folder,slug,mirrors,extensions in packs:
+              source='https://kenney.nl/assets/'+slug
+              urls=[]
+              try:
+                  html=fetch(source).decode('utf-8','replace')
+                  for link in re.findall(r'["\x27]([^"\x27<>]+\.zip(?:\?[^"\x27<>]*)?)["\x27]',html,re.I):
+                      url=urllib.parse.urljoin(source,link)
+                      if urllib.parse.urlparse(url).hostname=='kenney.nl' and slug in url: urls.append(url)
+              except Exception as e: print('Official page unavailable:',slug,type(e).__name__)
+              urls+=mirrors
+              for url in dict.fromkeys(urls):
+                  try:
+                      blob=fetch(url)
+                      with zipfile.ZipFile(io.BytesIO(blob)) as archive:
+                          assert sum(i.file_size for i in archive.infolist())<300_000_000
+                          target=Path('conbini-unity/Assets/ThirdParty')/folder
+                          chosen=[]
+                          for info in archive.infolist():
+                              p=PurePosixPath(info.filename)
+                              if info.is_dir() or p.is_absolute() or '..' in p.parts or chr(92) in info.filename: continue
+                              if p.suffix.lower() not in extensions: continue
+                              chosen.append((info,p))
+                          assert chosen and ('.fbx' not in extensions or any(p.suffix.lower()=='.fbx' for _,p in chosen))
+                          for info,p in chosen:
+                              out=target.joinpath(*p.parts).with_suffix(p.suffix.lower())
+                              out.parent.mkdir(parents=True,exist_ok=True)
+                              out.write_bytes(archive.read(info))
+                          (target/'LICENSE.txt').write_text('Kenney CC0 1.0\n'+source+'\nSource archive: '+url+'\nhttps://creativecommons.org/publicdomain/zero/1.0/\n')
+                          print(folder,len(chosen),'assets from',url)
+                          print('Models:',', '.join(p.stem for _,p in chosen if p.suffix.lower()=='.fbx'))
+                      break
+                  except Exception as e: print('Asset source failed:',url,type(e).__name__,str(e)[:200])
+              else: raise RuntimeError('Could not obtain '+folder)
+          PY
       - name: Build native Unity WebGL player
         uses: game-ci/unity-builder@4423ee75828dff56037d1d1cfdac6b68e3a6ba00
         env:
