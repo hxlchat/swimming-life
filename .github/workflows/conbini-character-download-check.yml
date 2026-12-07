@@ -1,0 +1,27 @@
+name: CC0 character download check
+on:
+  push:
+    branches: [unity-rebuild]
+    paths:
+      - '.github/workflows/conbini-character-download-check.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Verify public Quaternius archive
+        run: |
+          set -euo pipefail
+          curl -fL --retry 1 --connect-timeout 15 --max-time 90 'https://opengameart.org/sites/default/files/ultimate_animated_character_pack_by_quaternius.zip' -o /tmp/characters.zip
+          python3 - <<'PY'
+          import zipfile
+          with zipfile.ZipFile('/tmp/characters.zip') as z:
+              assert sum(x.file_size for x in z.infolist()) < 500_000_000
+              paths=[x.filename for x in z.infolist() if x.filename.lower().endswith('.fbx')]
+              assert paths, 'No FBX assets found'
+              print('FBX models:',len(paths))
+              print('\n'.join(paths))
+          PY
