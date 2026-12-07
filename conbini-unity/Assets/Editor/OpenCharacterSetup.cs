@@ -31,7 +31,7 @@ namespace Conbini.Editor
                 return obj != null && obj.GetComponentInChildren<SkinnedMeshRenderer>(true) != null;
             }).ToArray();
             if(models.Length < 2) throw new BuildFailedException("Kenney FBX import yielded fewer than two rigged characters: " + string.Join(", ",paths));
-            var selected = models.Take(5).ToArray();
+            var selected = models.Take(12).ToArray();
             var prefabs = selected.Select((p,i) => BuildPrefab(p,i)).ToArray();
             game.playerPrefab = prefabs[0];
             game.workerPrefab = prefabs[1];
