@@ -28,6 +28,33 @@ jobs:
         with:
           persist-credentials: false
           fetch-depth: 0
+      - name: Fetch CC0 Kenney Mini Characters
+        run: |
+          set -euo pipefail
+          archive="$(mktemp)"
+          trap 'rm -f "$archive"' EXIT
+          curl -fL --retry 2 --connect-timeout 15 --max-time 120 'https://kenney.nl/media/pages/assets/mini-characters/bfc7e272b4-1774770718/kenney_mini-characters.zip' -o "$archive" || curl -fL --retry 2 --connect-timeout 15 --max-time 120 'https://opengameart.org/sites/default/files/kenney_mini-characters.zip' -o "$archive"
+          python3 - "$archive" <<'PY'
+          from pathlib import Path, PurePosixPath
+          import sys, zipfile
+          target = Path('conbini-unity/Assets/ThirdParty/KenneyMiniCharacters')
+          with zipfile.ZipFile(sys.argv[1]) as z:
+              assert sum(i.file_size for i in z.infolist()) < 300_000_000
+              count = 0
+              for info in z.infolist():
+                  p = PurePosixPath(info.filename)
+                  if info.is_dir() or p.is_absolute() or '..' in p.parts or '\\' in info.filename:
+                      continue
+                  if p.suffix.lower() not in ('.fbx', '.png', '.jpg', '.jpeg'):
+                      continue
+                  out = target.joinpath(*p.parts).with_suffix(p.suffix.lower())
+                  out.parent.mkdir(parents=True, exist_ok=True)
+                  out.write_bytes(z.read(info))
+                  count += p.suffix.lower() == '.fbx'
+              assert count >= 2, 'No usable FBX characters in downloaded archive'
+              print(f'Imported {count} FBX assets from Kenney CC0 package')
+          PY
+          printf '%s\n' 'Kenney Mini Characters — CC0 1.0' 'https://kenney.nl/assets/mini-characters' 'https://creativecommons.org/publicdomain/zero/1.0/' > conbini-unity/Assets/ThirdParty/KenneyMiniCharacters/LICENSE.txt
       - name: Build native Unity WebGL player
         uses: game-ci/unity-builder@4423ee75828dff56037d1d1cfdac6b68e3a6ba00
         env:
