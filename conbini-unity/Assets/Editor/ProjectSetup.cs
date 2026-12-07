@@ -32,6 +32,8 @@ namespace Conbini.Editor
                 pipeline.shadowDistance=35;
                 AssetDatabase.CreateAsset(pipeline,pipelinePath);
             }
+            pipeline.msaaSampleCount=4;
+            pipeline.shadowDistance=25;
             GraphicsSettings.defaultRenderPipeline=pipeline;
             QualitySettings.renderPipeline=pipeline;
             QualitySettings.vSyncCount=0;
@@ -57,6 +59,7 @@ namespace Conbini.Editor
             var activeGame=UnityEngine.Object.FindFirstObjectByType<ConbiniGame>();
             if(activeGame==null)throw new UnityEditor.Build.BuildFailedException("Conbini Game missing from scene.");
             OpenCharacterSetup.Apply(activeGame);
+            StoreArtSetup.Apply(activeGame);
             EditorSceneManager.MarkSceneDirty(activeGame.gameObject.scene);
             EditorSceneManager.SaveScene(activeGame.gameObject.scene);
             EditorBuildSettings.scenes=new[]{new EditorBuildSettingsScene(ScenePath,true)};
