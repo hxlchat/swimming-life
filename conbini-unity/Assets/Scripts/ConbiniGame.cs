@@ -16,6 +16,7 @@ namespace Conbini
         public GameObject[] customerPrefabs;
         public GameObject milkPrefab, iceCreamPrefab;
         public float importedFacingOffset;
+        public Material runtimeMaterialReference;
         private readonly Vector2[] sources = { new(2,3), new(2,7) };
         private readonly Vector2[] shelves = { new(6,3), new(6,7) };
         private readonly Vector2 register = new(9,5), entrance = new(10.6f,10.4f);
@@ -64,7 +65,8 @@ namespace Conbini
             if (materials.TryGetValue(hex, out var m)) return m;
             var shader = Shader.Find(GraphicsSettings.currentRenderPipeline == null ? "Standard" : "Universal Render Pipeline/Lit");
             if (shader == null) shader = Shader.Find("Standard");
-            m = new Material(shader) { color = C(hex) };
+            m = runtimeMaterialReference != null ? new Material(runtimeMaterialReference) : new Material(shader);
+            m.color = C(hex);
             if (m.HasProperty("_Smoothness")) m.SetFloat("_Smoothness", .27f);
             materials.Add(hex,m); return m;
         }
@@ -199,8 +201,16 @@ namespace Conbini
                 obstacles.Add(new Rect(shelves[i].x-.925f,shelves[i].y-1.55f,1.85f,.8f));
             }
             obstacles.Add(new Rect(9.215f,4.33f,1.17f,1.49f));
-            foreach(var a in customers)a.route.Clear();
-            if(worker!=null)worker.route.Clear();
+            foreach(var a in customers) { a.route.Clear(); RelocateIfBlocked(a); }
+            if(worker!=null){worker.route.Clear();RelocateIfBlocked(worker);}
+            if(player!=null)RelocateIfBlocked(player);
+        }
+        private void RelocateIfBlocked(Actor a)
+        {
+            if(Clear(a.position))return;
+            float best=float.PositiveInfinity;Vector2 chosen=new(5,6);
+            for(int k=0;k<441;k++){var p=Cell(k);float d=(p-a.position).sqrMagnitude;if(Clear(p)&&d<best){best=d;chosen=p;}}
+            a.position=chosen;
         }
         private bool Clear(Vector2 p)
         {
