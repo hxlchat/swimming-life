@@ -25,7 +25,7 @@ namespace Conbini.Editor
             }
             return null;
         }
-        static GameObject Model(string id,string path,Vector3 dimensions,bool centered=false,bool emptyShelf=false)
+        static GameObject Model(string id,string path,Vector3 dimensions,bool centered=false,bool emptyShelf=false,string isolate=null)
         {
             if(path==null)throw new BuildFailedException("Missing CC0 model for "+id);
             var source=AssetDatabase.LoadAssetAtPath<GameObject>(path);
@@ -33,6 +33,12 @@ namespace Conbini.Editor
             var root=new GameObject(id);
             try {
                 var model=UnityEngine.Object.Instantiate(source,root.transform,false);
+                if(isolate!=null){
+                    var part=model.GetComponentsInChildren<Transform>(true).FirstOrDefault(t=>t!=model.transform&&t.name.ToLowerInvariant().StartsWith(isolate));
+                    if(part==null)throw new BuildFailedException("Missing product mesh "+isolate+" in "+path);
+                    var isolated=UnityEngine.Object.Instantiate(part.gameObject,root.transform,false);
+                    UnityEngine.Object.DestroyImmediate(model);model=isolated;model.SetActive(true);model.transform.localPosition=Vector3.zero;model.transform.localRotation=Quaternion.identity;model.transform.localScale=Vector3.one;
+                }
                 if(emptyShelf) {
                     foreach(var child in model.GetComponentsInChildren<Transform>(true).Where(t=>t!=model.transform && new[]{"carton","box","product","item","bottle","bag"}.Any(k=>t.name.ToLowerInvariant().StartsWith(k))).ToArray())
                         if(child!=null) child.gameObject.SetActive(false);
@@ -41,8 +47,8 @@ namespace Conbini.Editor
                 if(rs.Length==0)throw new BuildFailedException("No geometry for "+id);
                 var bounds=rs[0].bounds; foreach(var r in rs.Skip(1))bounds.Encapsulate(r.bounds);
                 var sz=bounds.size;
-                if(sz.x<.0001f||sz.y<.0001f||sz.z<.0001f)throw new BuildFailedException("Invalid bounds "+id);
-                Vector3 scale=new(dimensions.x/sz.x,dimensions.y/sz.y,dimensions.z/sz.z);
+                if(sz.x<.0001f||sz.z<.0001f)throw new BuildFailedException("Invalid bounds "+id);
+                Vector3 scale=new(dimensions.x/sz.x,sz.y>.0001f?dimensions.y/sz.y:1,dimensions.z/sz.z);
                 model.transform.localScale=Vector3.Scale(model.transform.localScale,scale);
                 model.transform.localPosition=-Vector3.Scale(new Vector3(bounds.center.x,centered?bounds.center.y:bounds.min.y,bounds.center.z),scale);
                 var shader=Shader.Find("Universal Render Pipeline/Lit");
@@ -92,10 +98,10 @@ namespace Conbini.Editor
             game.cartPrefab=Model("Cart",Pick(shop,"shopping-cart","cart","hand-truck"),new(.54f,.74f,.72f));
             var milk=Pick(food,"milk","milk-carton","carton","drink-carton")??food.FirstOrDefault(x=>Name(x).Contains("milk")||Name(x).Contains("carton"));
             var ice=Pick(food,"ice-cream-cup","ice-cream","ice-cream-tub","ice-cream-cone")??food.FirstOrDefault(x=>Name(x).Contains("ice-cream"));
-            game.milkPrefab=Model("Milk",milk,new(.24f,.35f,.23f),true);
+            game.milkPrefab=milk!=null?Model("Milk",milk,new(.24f,.35f,.23f),true):Model("Milk",Pick(shop,"shelf-boxes"),new(.24f,.35f,.23f),true,false,"carton");
             game.iceCreamPrefab=Model("IceCream",ice,new(.27f,.28f,.25f),true);
             var ui=Directory.GetFiles("Assets/ThirdParty/KenneyUI","*.png",SearchOption.AllDirectories).Select(p=>p.Replace('\\','/')).Where(p=>!p.ToLowerInvariant().Contains("spritesheet")).OrderBy(p=>p).ToArray();
-            game.uiGreen=UI(ui,"green","button");game.uiGray=UI(ui,"grey","button")??UI(ui,"gray","button");
+            game.uiGreen=UI(ui,"green","button");game.uiGray=UI(ui,"grey","button")??UI(ui,"gray","button")??UI(ui,"blue","button");
             if(game.uiGreen==null||game.uiGray==null)throw new BuildFailedException("UI buttons missing in CC0 pack");
             var sounds=Directory.GetFiles("Assets/ThirdParty/KenneyAudio","*",SearchOption.AllDirectories).Where(p=>p.EndsWith(".ogg")||p.EndsWith(".wav")).Select(p=>p.Replace('\\','/')).OrderBy(p=>p).ToArray();
             game.pickSound=Audio(sounds,"click","tap");game.stockSound=Audio(sounds,"switch","snap");game.saleSound=Audio(sounds,"confirmation","confirm","positive");game.upgradeSound=Audio(sounds,"maximize","confirmation","confirm");
