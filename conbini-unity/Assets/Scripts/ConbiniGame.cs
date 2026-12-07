@@ -15,6 +15,13 @@ namespace Conbini
         public GameObject playerPrefab, workerPrefab;
         public GameObject[] customerPrefabs;
         public GameObject milkPrefab, iceCreamPrefab;
+        public GameObject shelfPrefab, freezerPrefab, registerPrefab, wallPrefab, floorPrefab, basketPrefab, cartPrefab;
+        public Texture2D uiGreen, uiGray;
+        public AudioClip pickSound, stockSound, saleSound, upgradeSound;
+        private AudioSource feedback;
+        private AudioClip transferSound;
+        private bool muted;
+        private Texture2D panelTexture;
         public float importedFacingOffset;
         public Material runtimeMaterialReference;
         private readonly Vector2[] sources = { new(2,3), new(2,7) };
@@ -53,6 +60,8 @@ namespace Conbini
         {
             state = StoreState.Load();
             world = new GameObject("Generated Store");
+            feedback=gameObject.AddComponent<AudioSource>();feedback.playOnAwake=false;feedback.spatialBlend=0;feedback.volume=.38f;
+            muted=PlayerPrefs.GetInt("ConbiniMute",0)!=0;
             BuildStore();
             player = MakeActor("Player", new(5,6), "#319E76", playerPrefab, 0);
             worker = MakeActor("Restocker", new(3.6f,4.7f), "#E9AA56", workerPrefab, 1);
@@ -87,34 +96,47 @@ namespace Conbini
             => Shape(PrimitiveType.Cube,p,n,new(x,y,z),new(w,h,d),color);
         private GameObject Ball(Transform p,string n,Vector3 pos,Vector3 size,string color)
             => Shape(PrimitiveType.Sphere,p,n,pos,size,color);
+        private GameObject Place(GameObject prefab,Transform parent,Vector3 pos,float yaw=0)
+        {
+            var g=Instantiate(prefab,parent,false);g.transform.localPosition=pos;g.transform.localRotation=Quaternion.Euler(0,yaw,0);return g;
+        }
+        private void Sound(AudioClip clip){if(!muted&&feedback!=null&&clip!=null)feedback.PlayOneShot(clip);}
         private void BuildStore()
         {
             var t=world.transform;
             Box(t,"Foundation",5.5f,-.23f,5.5f,11.5f,.45f,11.5f,"#B7D8C6");
             for(int x=0;x<11;x++) for(int z=0;z<11;z++)
-                Box(t,"Floor tile",x+.5f,0,z+.5f,.99f,.035f,.99f,(x+z)%2==0?"#FFF2DF":"#F0E4CF");
-            Box(t,"Back wall",5.5f,.57f,.08f,11,1.14f,.18f,"#FFF8E8");
-            Box(t,"Side wall",.08f,.57f,5.5f,.18f,1.14f,11,"#FFF8E8");
-            Box(t,"Wall trim",5.5f,1.1f,.12f,11,.18f,.23f,"#56B28D");
-            Box(t,"Wall trim",.12f,1.1f,5.5f,.23f,.18f,11,"#56B28D");
-            for(int j=0;j<4;j++){
-                Box(t,"Window",1.5f+j*2.5f,.66f,.19f,1.65f,.54f,.05f,"#C3E7E6");
-                Box(t,"Window",.19f,.66f,1.5f+j*2.5f,.05f,.54f,1.65f,"#C3E7E6");
+                if(floorPrefab!=null)Place(floorPrefab,t,new(x+.5f,-.025f,z+.5f));
+                else Box(t,"Floor tile",x+.5f,0,z+.5f,.99f,.035f,.99f,(x+z)%2==0?"#FFF2DF":"#F0E4CF");
+            if(wallPrefab!=null){
+                for(int j=0;j<10;j++){Place(wallPrefab,t,new(.55f+j*1.1f,0,.08f));Place(wallPrefab,t,new(.08f,0,.55f+j*1.1f),90);}
+            }else{
+                Box(t,"Back wall",5.5f,.57f,.08f,11,1.14f,.18f,"#FFF8E8");
+                Box(t,"Side wall",.08f,.57f,5.5f,.18f,1.14f,11,"#FFF8E8");
             }
+            Box(t,"Wall trim",5.5f,1.1f,.12f,11,.10f,.20f,"#56B28D");
+            Box(t,"Wall trim",.12f,1.1f,5.5f,.20f,.10f,11,"#56B28D");
+            // Equipment kept outside the walkable grid; no new movement obstacles.
+            if(basketPrefab!=null)for(int i=0;i<3;i++)Place(basketPrefab,t,new(11.12f,.02f,9.2f+i*.40f));
+            if(cartPrefab!=null)for(int i=0;i<2;i++)Place(cartPrefab,t,new(11.17f,.02f,7.7f+i*.75f),90);
             Box(t,"Welcome mat",10.3f,.045f,10.3f,1.15f,.035f,1.15f,"#80C4A5");
             for(int i=0;i<2;i++) BuildStation(i);
             Zone(t,register,"#EFC682");
-            Box(t,"Checkout",9.8f,.52f,5,1.17f,1.04f,1.49f,"#5AAA8D");
-            Box(t,"Checkout top",9.8f,1.08f,5,1.22f,.15f,1.54f,"#FFF5DD");
-            Box(t,"POS",9.8f,1.33f,4.68f,.49f,.42f,.35f,"#3D5255");
-            Box(t,"POS screen",9.8f,1.36f,4.88f,.38f,.24f,.04f,"#B2E8CF");
+            if(registerPrefab!=null)Place(registerPrefab,t,new(9.8f,0,5.075f));
+            else{
+                Box(t,"Checkout",9.8f,.52f,5,1.17f,1.04f,1.49f,"#5AAA8D");
+                Box(t,"Checkout top",9.8f,1.08f,5,1.22f,.15f,1.54f,"#FFF5DD");
+                Box(t,"POS",9.8f,1.33f,4.68f,.49f,.42f,.35f,"#3D5255");
+                Box(t,"POS screen",9.8f,1.36f,4.88f,.38f,.24f,.04f,"#B2E8CF");
+            }
             cam=new GameObject("Store Camera").AddComponent<Camera>(); cam.tag="MainCamera";
             cam.orthographic=true; cam.clearFlags=CameraClearFlags.SolidColor; cam.backgroundColor=C("#D8EADF");
             cam.transform.position=new(20.5f,20,20.5f); cam.transform.LookAt(new Vector3(5.5f,0,5.5f));
-            cam.nearClipPlane=.1f;cam.farClipPlane=100;
+            cam.nearClipPlane=.1f;cam.farClipPlane=100;cam.allowMSAA=true;
+            cam.gameObject.AddComponent<AudioListener>();
             var light=new GameObject("Sun").AddComponent<Light>(); light.type=LightType.Directional;
-            light.transform.rotation=Quaternion.Euler(50,-35,0);light.color=C("#FFF2DB");light.intensity=1.2f;light.shadows=LightShadows.Soft;
-            RenderSettings.ambientMode=AmbientMode.Flat; RenderSettings.ambientLight=C("#BCC9BE");
+            light.transform.rotation=Quaternion.Euler(50,-35,0);light.color=C("#FFF2DB");light.intensity=1.25f;light.shadows=LightShadows.Soft;light.shadowStrength=.78f;light.shadowBias=.06f;
+            RenderSettings.ambientMode=AmbientMode.Trilight;RenderSettings.ambientSkyColor=C("#DCE8E1");RenderSettings.ambientEquatorColor=C("#B5C9BD");RenderSettings.ambientGroundColor=C("#8FA99B");
             RebuildObstacles();
         }
         private void Zone(Transform p, Vector2 at, string color)
@@ -126,10 +148,18 @@ namespace Conbini
             Zone(t,s,"#A3D4AB");Zone(t,h,"#A3D4AB");
             Box(t,"Crate",s.x,.37f,sz,1.35f,.74f,.8f,"#C79A6C");
             for(int k=0;k<4;k++) Product(t,new(s.x-.39f+k*.26f,.9f,sz),i,1);
-            Box(t,"Shelf back",h.x,.81f,z-.33f,1.85f,1.62f,.12f,i==0?"#62AE8C":"#93CFE0");
-            for(int k=0;k<3;k++)Box(t,"Shelf level",h.x,.16f+k*.48f,z,1.85f,.12f,.8f,"#FFF4DC");
-            foreach(float x in new[]{h.x-.86f,h.x+.86f})Box(t,"Shelf end",x,.82f,z,.13f,1.64f,.8f,"#61AD91");
-            for(int n=0;n<12;n++)slots[i,n]=Product(t,new(h.x-.6f+(n%4)*.4f,.42f+(n/4)*.48f,z+.06f),i,1);
+            if(i==0&&shelfPrefab!=null){
+                Place(shelfPrefab,t,new(h.x,0,z));
+                for(int n=0;n<12;n++)slots[i,n]=Product(t,new(h.x-.6f+(n%4)*.4f,.36f+(n/4)*.48f,z+.20f),i,1);
+            }else if(i==1&&freezerPrefab!=null){
+                Place(freezerPrefab,t,new(h.x,0,z));
+                for(int n=0;n<12;n++)slots[i,n]=Product(t,new(h.x-.66f+(n%4)*.44f,.91f,z-.23f+(n/4)*.23f),i,.73f);
+            }else{
+                Box(t,"Shelf back",h.x,.81f,z-.33f,1.85f,1.62f,.12f,i==0?"#62AE8C":"#93CFE0");
+                for(int k=0;k<3;k++)Box(t,"Shelf level",h.x,.16f+k*.48f,z,1.85f,.12f,.8f,"#FFF4DC");
+                foreach(float x in new[]{h.x-.86f,h.x+.86f})Box(t,"Shelf end",x,.82f,z,.13f,1.64f,.8f,"#61AD91");
+                for(int n=0;n<12;n++)slots[i,n]=Product(t,new(h.x-.6f+(n%4)*.4f,.42f+(n/4)*.48f,z+.06f),i,1);
+            }
         }
         private GameObject Product(Transform p,Vector3 pos,int i,float scale)
         {
@@ -273,8 +303,8 @@ namespace Conbini
         private bool Transfer(Actor a,int[] bag,int cap)
         {
             for(int i=0;i<(state.expand?2:1);i++){
-                if(Near(a,sources[i])&&state.Pick(i,bag,cap))return true;
-                if(Near(a,shelves[i])&&state.Restock(i,bag))return true;
+                if(Near(a,sources[i])&&state.Pick(i,bag,cap)){transferSound=pickSound;return true;}
+                if(Near(a,shelves[i])&&state.Restock(i,bag)){transferSound=stockSound;return true;}
             }
             return false;
         }
@@ -287,7 +317,7 @@ namespace Conbini
         private void Sell(Actor a)
         {
             int product=a.product;state.Sell(product);a.product=-1;a.mode=Mode.Celebrate;a.jump=.48f;
-            cashText="+¥"+StoreState.Prices[product];cashClock=1.1f;state.Save();
+            cashText="+¥"+StoreState.Prices[product];cashClock=1.1f;state.Save();Sound(saleSound);
         }
         private void Update()
         {
@@ -302,7 +332,7 @@ namespace Conbini
             var queue=customers.FindAll(a=>a.mode==Mode.Queue);queue.Sort((a,b)=>a.order.CompareTo(b.order));
             transferClock+=dt;
             if(transferClock>=.19f){
-                transferClock=0;if(Transfer(player,state.bag,state.cap))state.Save();
+                transferClock=0;if(Transfer(player,state.bag,state.cap)){state.Save();Sound(transferSound);}
                 if(queue.Count>0&&Near(player,register,.9f)&&Near(queue[0],queuePoints[0],.35f)){Sell(queue[0]);queue.RemoveAt(0);}
             }
             spawnClock+=dt;if(spawnClock>=2.3f&&customers.Count<8){spawnClock=0;Spawn();}
@@ -376,7 +406,8 @@ namespace Conbini
             pointer=pos;
             Vector2 ui=new(pos.x/UIScale,(Screen.height-pos.y)/UIScale);
             if(down){
-                if(ui.y>UIH-77){int i=Mathf.Clamp(Mathf.FloorToInt(ui.x/(UIW/4)),0,3);if(state.Buy(i)){RebuildObstacles();state.Save();}}
+                if(ui.y>UIH-77){int i=Mathf.Clamp(Mathf.FloorToInt(ui.x/(UIW/4)),0,3);if(state.Buy(i)){RebuildObstacles();state.Save();Sound(upgradeSound);}}
+                else if(ui.y<48&&ui.x>UIW-190&&ui.x<=UIW-100){muted=!muted;PlayerPrefs.SetInt("ConbiniMute",muted?1:0);if(!muted)Sound(pickSound);}
                 else if(ui.y<48&&ui.x>UIW-100){if(resetClock>0)ResetGame();else resetClock=2;}
                 else if(ui.y>90){anchor=pos;dragging=true;}
             }
@@ -406,15 +437,21 @@ namespace Conbini
             label.normal.textColor=C("#254F42");
             var panel=new GUIStyle(GUI.skin.box){fontSize=18,alignment=TextAnchor.MiddleCenter,fontStyle=FontStyle.Bold};
             panel.normal.textColor=Color.white;
-            GUI.Box(new Rect(10,10,w-20,76),"");
-            GUI.Label(new Rect(14,10,w-28,35),"CONBINI RUSH  •  UNITY V0.1",label);
+            if(panelTexture==null){panelTexture=new Texture2D(1,1);panelTexture.SetPixel(0,0,C("#FFF8E9"));panelTexture.Apply();}
+            GUI.DrawTexture(new Rect(10,10,w-20,76),panelTexture);
+            GUI.Label(new Rect(16,10,w-216,35),"CONBINI RUSH  •  V0.2",label);
             GUI.Label(new Rect(14,45,w-28,33),$"¥ {state.money}    |    Carry {StoreState.Total(state.bag)}/{state.cap}    |    Sold {state.sold}",label);
+            GUI.Box(new Rect(w-190,10,85,35),muted?"Sound off":"Sound on",panel);
             GUI.Box(new Rect(w-100,10,85,35),resetClock>0?"Again?":"Reset",panel);
             GUI.Label(new Rect(10,87,w-20,33),Goal(),label);
             string[] names={"Capacity "+state.cap,"Speed "+(state.speed+1),"Hire worker","Ice cream"};
             for(int i=0;i<4;i++){
-                bool done=state.Complete(i);GUI.color=done?C("#A9BBAE"):state.money>=state.Cost(i)?C("#70D0A0"):C("#A3A9A0");
-                GUI.Box(new Rect(i*w/4+5,h-72,w/4-10,64),names[i]+"\n"+(done?"Done":"¥ "+state.Cost(i)),panel);
+                bool done=state.Complete(i);bool available=!done&&state.money>=state.Cost(i);
+                var rect=new Rect(i*w/4+5,h-72,w/4-10,64);
+                var tex=available?uiGreen:uiGray;
+                string caption=names[i]+"\n"+(done?"Done":"¥ "+state.Cost(i));
+                if(tex!=null){GUI.DrawTexture(rect,tex,ScaleMode.StretchToFill);GUI.Label(rect,caption,panel);}
+                else{GUI.color=available?C("#70D0A0"):C("#A3A9A0");GUI.Box(rect,caption,panel);GUI.color=Color.white;}
             }
             GUI.color=Color.white;
             // Context labels live at ground level; no large persistent billboards across actors.
