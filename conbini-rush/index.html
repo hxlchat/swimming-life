@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><title>街角便利店 · Conbini Rush V0.2.1</title><style>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><title>街角便利店 · Conbini Rush V0.2.2</title><style>
 *{box-sizing:border-box}body{margin:0;background:#d8eadf;color:#203d39;font:700 15px system-ui,sans-serif;overflow:hidden;touch-action:none}canvas{position:absolute;width:100%;height:100%;display:block;touch-action:none}#hud{position:absolute;top:max(14px,env(safe-area-inset-top));left:14px;right:14px;display:flex;align-items:flex-start;justify-content:space-between;gap:8px;pointer-events:none}#brand,.stat,#tip,#shop{background:#fffdf5f2;border:2px solid #fff;border-radius:17px;box-shadow:0 5px 0 #264e3920}#brand{padding:11px 16px}#brand strong{font-size:20px;display:block}small{font-size:11px;color:#71887c}#stats{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}.stat{padding:8px 12px;font-size:16px;white-space:nowrap}#cash{color:#167e53}#tip{position:absolute;top:91px;left:50%;transform:translateX(-50%);padding:9px 16px;max-width:90%;text-align:center;pointer-events:none;font-size:14px}#shop{position:absolute;bottom:max(12px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);width:min(96%,680px);padding:9px;display:grid;grid-template-columns:repeat(4,1fr);gap:6px}button{cursor:pointer;border:0;background:#208c65;color:#fff;border-radius:12px;padding:9px 4px;font:700 13px system-ui;box-shadow:0 3px 0 #176246}button:disabled{background:#e2e9de;color:#7c8b7b;box-shadow:0 3px 0 #c4d0c0}button span{display:block;font-size:11px;margin-top:3px}#reset{pointer-events:auto;background:#fffdf5;color:#668176;box-shadow:none;font-size:11px;padding:5px 9px}#joy{position:absolute;display:none;pointer-events:none;border:2px solid #ffffffc0;background:#36564e28;border-radius:50%;width:100px;height:100px;transform:translate(-50%,-50%)}#knob{position:absolute;width:42px;height:42px;left:29px;top:29px;border-radius:50%;background:#fff9;box-shadow:0 2px 8px #2345}#hint{position:absolute;bottom:94px;width:100%;text-align:center;font-size:11px;color:#56746b;pointer-events:none}@media(max-width:520px){#brand{padding:7px 9px}#brand strong{font-size:16px}.stat{font-size:13px;padding:8px}#tip{top:76px;font-size:12px}#shop{grid-template-columns:repeat(2,1fr)}#hint{bottom:128px}}
 .world-tag{position:absolute;z-index:2;transform:translate(-50%,-50%);pointer-events:none;white-space:nowrap;background:#fffdf3e8;border:1px solid #fff;border-radius:9px;padding:4px 8px;color:#285849;font-size:12px;box-shadow:0 2px 4px #3552}.world-tag[hidden]{display:none}.zone-tag{background:#f7fff0dc;font-size:11px}.money-tag{background:transparent;border:0;box-shadow:none;color:#087947;font-size:22px;text-shadow:0 2px white}#hud,#tip,#shop,#hint,#joy{z-index:4}@media(max-width:520px){.world-tag{font-size:10px;padding:2px 4px}}
 #brand,.stat,#tip,#shop{background:#fffaf0;border:2px solid #fff;border-radius:22px;box-shadow:0 5px 0 #456c5330,0 8px 20px #35533a14}
@@ -12,7 +12,8 @@
 #shop button span{background:#ffffff32;padding:3px 8px;border-radius:10px;width:max-content;margin:4px auto 0}#tip{border-radius:24px;color:#376b53}
 .world-tag{border-radius:13px;background:#fffdf4ee;box-shadow:0 3px 0 #46624f26;font-weight:800}.zone-tag{background:#eaffdcf2;color:#376d4c}.money-tag{background:transparent;box-shadow:none}
 #hint{bottom:108px}@media(max-width:520px){#hint{bottom:169px}#shop button{min-height:50px;padding:5px 3px}#shop{gap:8px;padding:7px}#brand small{font-size:9px}.stat{padding:6px 8px}}
-</style></head><body><canvas id="c"></canvas><div id="hud"><div id="brand"><strong>街角便利店</strong><small>CONBINI RUSH · V0.2.1 · TOY STORE</small></div><div id="stats"><div class="stat" id="cash">¥ 0</div><div class="stat" id="bag">📦 0/5</div><div class="stat" id="sales">售出 0</div><button id="reset">重开</button></div></div><div id="tip"></div><div id="joy"><div id="knob"></div></div><div id="hint">WASD / 方向键移动 · 手机拖动摇杆 · 点击地面也可移动 · 靠近区域自动操作</div><div id="shop"><button id="cap"></button><button id="speed"></button><button id="hire"></button><button id="expand"></button></div>
+#brand{background:#fff9ec;border:0;border-bottom:5px solid #277d5d}#brand strong{color:#256a4c}#cash{background:#fff2bb;border:2px solid #fff;color:#8b5b11}.stat{font-weight:900}#shop{background:#fdf6e8ed;border:2px solid #fff}#shop button{background:linear-gradient(#57c78e,#299963);border-color:#92ddb0;box-shadow:0 5px 0 #1e714b}#shop button:disabled{background:#e5e4d9;border-color:#f0eee4;box-shadow:0 4px 0 #c4c8bb}.money-tag{font-size:25px;font-weight:1000;color:#2a9958;text-shadow:0 2px #fff,1px 0 #fff,-1px 0 #fff}.world-tag{font-size:11px;box-shadow:0 2px 0 #456e4c22}.zone-tag{background:#fffdf4e8;border:1px solid #fff;color:#32624b}#hint{opacity:.85}
+</style></head><body><canvas id="c"></canvas><div id="hud"><div id="brand"><strong>街角便利店</strong><small>CONBINI RUSH · V0.2.2 · ART POLISH</small></div><div id="stats"><div class="stat" id="cash">¥ 0</div><div class="stat" id="bag">📦 0/5</div><div class="stat" id="sales">售出 0</div><button id="reset">重开</button></div></div><div id="tip"></div><div id="joy"><div id="knob"></div></div><div id="hint">WASD / 方向键移动 · 手机拖动摇杆 · 点击地面也可移动 · 靠近区域自动操作</div><div id="shop"><button id="cap"></button><button id="speed"></button><button id="hire"></button><button id="expand"></button></div>
 <script src="https://cdn.babylonjs.com/babylon.js"></script><script>
 (()=>{'use strict';
 const c=document.getElementById('c'),$=id=>document.getElementById(id);
@@ -30,15 +31,27 @@ engine.setHardwareScalingLevel(Math.max(1,devicePixelRatio/1.5));
 const scene=new B.Scene(engine);scene.clearColor=new B.Color4(.83,.91,.88,1);scene.ambientColor=new B.Color3(.34,.34,.31);
 const V=(x,y,z)=>new B.Vector3(x,y,z), C=h=>B.Color3.FromHexString(h);
 const camera=new B.FreeCamera('camera',V(20,22,20),scene);camera.mode=B.Camera.ORTHOGRAPHIC_CAMERA;camera.setTarget(V(5.5,0,5.5));camera.minZ=.1;camera.maxZ=100;scene.activeCamera=camera;
-const hemi=new B.HemisphericLight('sky',V(0,1,0),scene);hemi.intensity=1.05;hemi.groundColor=C('#e8d5bc');
-const sun=new B.DirectionalLight('sun',V(-.65,-1,-.45),scene);sun.position=V(13,18,10);sun.intensity=1.22;
-const shadow=new B.ShadowGenerator(1024,sun);shadow.useBlurExponentialShadowMap=true;shadow.blurKernel=24;shadow.bias=.0007;shadow.normalBias=.025;
-const mats=new Map();function mat(hex){if(mats.has(hex))return mats.get(hex);let m=new B.StandardMaterial(hex,scene);m.diffuseColor=C(hex);m.specularColor=new B.Color3(.08,.08,.08);m.freeze();mats.set(hex,m);return m}
+const hemi=new B.HemisphericLight('sky',V(0,1,0),scene);hemi.intensity=.89;hemi.groundColor=C('#e4d5b9');
+const sun=new B.DirectionalLight('sun',V(-.65,-1,-.45),scene);sun.position=V(13,18,10);sun.intensity=1.38;
+const shadow=new B.ShadowGenerator(2048,sun);shadow.useBlurExponentialShadowMap=true;shadow.blurKernel=20;shadow.setDarkness(.18);shadow.bias=.0007;shadow.normalBias=.025;
+const mats=new Map();function mat(hex){if(mats.has(hex))return mats.get(hex);let m=new B.StandardMaterial(hex,scene);m.diffuseColor=C(hex);m.specularColor=new B.Color3(.13,.13,.13);m.specularPower=40;m.freeze();mats.set(hex,m);return m}
 function mesh(type,n,opts,x,y,z,hex,parent=null,cast=true){let m=B.MeshBuilder[type](n,opts,scene);if(parent)m.parent=parent;m.position.set(x,y,z);m.material=mat(hex);m.isPickable=false;m.receiveShadows=true;if(cast)shadow.addShadowCaster(m);return m}
 const box=(x,y,z,w,h,d,hex,p=null,cast=true)=>mesh('CreateBox','box',{width:w,height:h,depth:d},x,y,z,hex,p,cast);
-const sphere=(x,y,z,w,h,d,hex,p)=>{let m=mesh('CreateSphere','round',{diameter:1,segments:16},x,y,z,hex,p);m.scaling.set(w,h,d);return m};
+const sphere=(x,y,z,w,h,d,hex,p)=>{let m=mesh('CreateSphere','round',{diameter:1,segments:20},x,y,z,hex,p);m.scaling.set(w,h,d);return m};
 const cyl=(x,y,z,r,h,hex,p=null,cast=true)=>mesh('CreateCylinder','cylinder',{diameter:r*2,height:h,tessellation:24},x,y,z,hex,p,cast);
 const root=n=>new B.TransformNode(n,scene);
+// Texture atlas-style product and shop lettering, shared by every repeated model.
+const decals=new Map();
+function decal(p,x,y,z,w,h,id,paint,yaw=Math.PI){
+ let m=decals.get(id);if(!m){
+  const t=new B.DynamicTexture('print-'+id,{width:256,height:128},scene,true);const ctx=t.getContext();
+  ctx.clearRect(0,0,256,128);paint(ctx);t.hasAlpha=true;t.update();
+  m=new B.StandardMaterial('print-'+id,scene);m.diffuseTexture=t;m.useAlphaFromDiffuseTexture=true;m.specularColor=new B.Color3(0,0,0);m.emissiveColor=new B.Color3(.13,.13,.13);m.backFaceCulling=false;decals.set(id,m);
+ }
+ let o=B.MeshBuilder.CreatePlane('label-'+id,{width:w,height:h,sideOrientation:B.Mesh.DOUBLESIDE},scene);if(p)o.parent=p;o.position.set(x,y,z);o.rotation.y=yaw;o.material=m;o.isPickable=false;return o;
+}
+function printed(text,color,bg,small=''){return ctx=>{ctx.fillStyle=bg;ctx.fillRect(0,0,256,128);ctx.fillStyle=color;ctx.textAlign='center';ctx.textBaseline='middle';ctx.font='900 48px Arial';ctx.fillText(text,128,small?47:64,244);if(small){ctx.font='700 22px Arial';ctx.fillText(small,128,94,244)}}}
+
 // Rounded cuboids: cached bevel geometry, continuous corner normals, actual 3D silhouettes.
 const bevelCache=new Map();
 function round(x,y,z,w,h,d,hex,p=null,cast=true,r=.09){
@@ -67,6 +80,14 @@ round(5.5,1.15,.015,11,.16,.25,'#6cc4a0',p,true,.055);
 round(5.5,.91,.11,11,.07,.07,'#f1b86d',p,false,.025);
 for(let x of [1.6,4.2,7,9.4]){round(x,.67,.12,1.53,.5,.09,'#d0eee9',p,false,.04);round(x,.67,.18,.055,.48,.05,'#fff7e8',p,false,.02)}
 }
+// Exterior plinth, tiled walkway and store branding; keep all decoration outside the playable aisles.
+round(5.5,-.43,5.5,13.1,.16,13.1,'#c6d5bb',null,false,.075);
+round(5.5,-.32,11.53,11.4,.16,.83,'#ddd4bb',null,false,.055);
+round(11.53,-.32,5.5,.83,.16,11.4,'#ddd4bb',null,false,.055);
+for(let j=0;j<11;j++){box(j+.5,-.232,11.53,.96,.02,.76,'#ede4ce',null,false);box(11.53,-.232,j+.5,.76,.02,.96,'#ede4ce',null,false)}
+round(5.5,.79,.21,2.65,.64,.10,'#347c5c',null,true,.05);
+decal(null,5.5,.79,.272,2.45,.52,'store-sign',printed('CONBINI','#fff7d9','#347c5c','FRESH  •  DAILY'));
+for(let x of [.75,10.25]){round(x,.26,-.39,.53,.49,.52,'#cf9e6c',null,true,.08);sphere(x,.71,-.39,.68,.79,.65,'#72aa57',null);sphere(x-.18,.64,-.38,.38,.46,.44,'#94c46a',null);sphere(x+.18,.77,-.39,.36,.46,.4,'#5e9b54',null)}
 round(10.3,.045,10.3,1.25,.04,1.3,'#71bfa1',null,false,.018);
 for(let x of [9.95,10.25,10.55])round(x,.071,10.3,.12,.016,.9,'#a4dac2',null,false,.007);
 
@@ -75,18 +96,18 @@ function zone(p,txt,col='#79c99d'){round(p.x,.052,p.y,1.32,.035,1.32,col,null,fa
 // Product geometry shares the same compact footprint on shelf, crate and player.
 function carton(p,x,y,z,i){
  if(i===0){
-  round(x,y+.137,z,.23,.274,.23,'#fff9ec',p,true,.027);
-  round(x,y+.095,z,.235,.135,.235,'#69b7e8',p,true,.022);
-  for(let sign of [-1,1]){let roof=round(x+sign*.05,y+.291,z,.143,.035,.232,'#fdfdf5',p,true,.012);roof.rotation.z=-sign*.57}
-  round(x,y+.335,z,.045,.035,.23,'#e9f6f9',p,true,.01);
-  sphere(x,y+.155,z+.119,.075,.085,.015,'#fffdf1',p);
-  sphere(x+.119,y+.155,z,.015,.085,.075,'#fffdf1',p);
+  round(x,y+.137,z,.23,.274,.23,'#fff9ec',p,true,.018);
+  round(x,y+.075,z,.234,.125,.234,'#58aee0',p,true,.015);
+  for(let sign of [-1,1]){let roof=round(x+sign*.052,y+.295,z,.144,.035,.232,'#fdfdf5',p,true,.012);roof.rotation.z=-sign*.57}
+  round(x,y+.34,z,.045,.025,.23,'#e9f6f9',p,true,.01);
+  decal(p,x,y+.154,z+.119,.21,.16,'milk-front',printed('MILK','#1767ac','#fff9ec','100%'));
+  decal(p,x+.119,y+.155,z,.20,.15,'milk-side',printed('MILK','#1767ac','#fff9ec','FRESH'),-Math.PI/2);
  }else{
-  round(x,y+.115,z,.25,.23,.25,'#f7b3c8',p,true,.055);
-  round(x,y+.235,z,.258,.058,.258,'#fff1d9',p,true,.025);
-  round(x,y+.14,z+.126,.16,.086,.013,'#fef0f1',p,false,.005);
-  sphere(x,y+.143,z+.136,.065,.065,.015,'#c45b91',p);
-  round(x+.126,y+.14,z,.013,.086,.16,'#fef0f1',p,false,.005);
+  round(x,y+.105,z,.235,.21,.235,'#ef9eb9',p,true,.05);
+  round(x,y+.218,z,.253,.052,.253,'#fff2d8',p,true,.021);
+  round(x,y+.241,z,.219,.012,.219,'#d989b0',p,false,.005);
+  decal(p,x,y+.12,z+.12,.205,.14,'ice-front',printed('ICE','#a23875','#ffdeeb','CREAM'));
+  decal(p,x+.12,y+.12,z,.205,.14,'ice-side',printed('ICE','#a23875','#ffdeeb','CREAM'),-Math.PI/2);
  }
 }
 const storeParts=[],obstacles=[];
@@ -96,7 +117,7 @@ function makeStore(p,i){
  round(sx,.39,sz,1.3,.78,.75,'#ce9b69',r,true,.09);
  round(sx,.15,sz,1.31,.15,.76,'#ac794d',r,true,.045);
  round(sx,.79,sz,1.35,.12,.8,'#f1c38a',r,true,.05);
- round(sx,.48,sz+.38,.48,.23,.035,'#fff0c9',r,false,.015);
+ round(sx,.48,sz+.38,.48,.23,.035,'#fff0c9',r,false,.015);decal(r,sx,.48,sz+.40,.43,.19,'crate-'+i,printed(i?'ICE':'MILK','#875438','#fff0c9','STOCK'));
  for(let sign of [-1,1])round(sx+sign*.50,.45,sz+.38,.085,.44,.035,'#e8b681',r,false,.014);
  for(let n=0;n<6;n++)carton(r,sx-.40+(n%3)*.40,.86,sz-.16+Math.floor(n/3)*.31,i);
  let x=p.shelf.x,z=p.shelf.y-1.15,slots=[];
@@ -105,14 +126,14 @@ function makeStore(p,i){
   for(let sign of [-1,1]){round(x+sign*.85,.69,z,.13,1.38,.74,'#fff4df',r,true,.06);round(x+sign*.85,.67,z+.33,.09,1.15,.055,'#62b798',r,false,.025)}
   for(let k=0;k<3;k++){round(x,.13+k*.42,z,1.8,.10,.76,'#fff7e9',r,true,.04);round(x,.13+k*.42,z+.375,1.65,.075,.035,'#65bba1',r,false,.014)}
   round(x,1.40,z,1.85,.17,.78,'#72c5a6',r,true,.07);
-  round(x,1.40,z+.395,1.15,.095,.025,'#fff6df',r,false,.01);
+  round(x,1.40,z+.395,1.15,.095,.025,'#fff6df',r,false,.01);decal(r,x,1.40,z+.410,1.08,.084,'dairy',printed('DAIRY','#267e62','#fff6df'));
   for(let n=0;n<12;n++){let item=root('stock');item.parent=r;carton(item,x-.57+(n%4)*.38,.19+Math.floor(n/4)*.42,z+.12,i);slots.push(item)}
  }else{
   round(x,.20,z,1.82,.31,.76,'#c0d9d9',r,true,.08);
   round(x,.39,z-.34,1.82,.64,.09,'#e6f2ee',r,true,.035);
   round(x,.40,z+.34,1.82,.64,.09,'#b3d9df',r,true,.035);
   for(let sign of [-1,1])round(x+sign*.86,.42,z,.10,.68,.76,'#fff6e8',r,true,.045);
-  round(x,.49,z+.391,.93,.15,.025,'#fff5e3',r,false,.01);
+  round(x,.49,z+.391,.93,.15,.025,'#fff5e3',r,false,.01);decal(r,x,.49,z+.407,.88,.125,'frozen',printed('ICE CREAM','#40858b','#fff5e3'));
   round(x,.70,z-.35,1.84,.10,.09,'#d9f4f0',r,true,.04);
   // low glass lid and rim, leaving product silhouettes visible through the top
   glass(x,.76,z,1.69,.035,.67,r);
@@ -129,7 +150,7 @@ const locked=tag('🔒 冷冻区 · ¥150',4.5,6.5,.2,'zone-tag');
 zone(reg,'自动收银','#f3c781');
 round(9.8,.43,5.075,1.1,.86,1.45,'#eab475',null,true,.12);
 round(9.8,.85,5.075,1.17,.15,1.49,'#ffe0ad',null,true,.065);
-round(9.8,.38,5.81,.83,.47,.035,'#f9d79d',null,false,.014);
+round(9.8,.38,5.81,.83,.47,.035,'#f9d79d',null,false,.014);decal(null,9.8,.38,5.831,.76,.35,'checkout',printed('PAY','#875b2d','#f9d79d','THANK YOU'));
 round(9.8,.99,4.75,.51,.09,.36,'#628a80',null,true,.035);
 round(9.8,1.14,4.75,.48,.28,.24,'#3d6969',null,true,.06);
 round(9.8,1.15,4.62,.36,.18,.025,'#b4edcd',null,false,.011);
@@ -142,43 +163,65 @@ tag('入口',10.3,10.3,.1,'zone-tag');
 // Shared chibi rig; movement simulation and interaction positions remain unchanged.
 function makeActor(a,shirt){
  let r=root('person'),body=root('body');body.parent=r;let legs=[],arms=[];
- const staff=a===player||a===worker,pants=staff?'#e9d8b8':'#596f83',skin='#f4c3a1',shoe='#344e4d';
+ const staff=a===player||a===worker,variant=(a.order||0)%4;
+ const pants=staff?'#e6d7b7':['#485e77','#6e7561','#596783','#927d68'][variant];
+ const skin=staff?'#f2c39c':['#f2c39c','#e0a67b','#c88a63','#f3c8ac'][variant],hair=['#49382e','#695143','#352d29','#875d3d'][variant],shoe=staff?'#304b45':'#434a55';
+ const cap=a===player?'#21795a':'#da9542';
  for(let sign of [-1,1]){
-  let l=root('leg');l.parent=body;l.position.set(sign*.118,.40,0);
-  sphere(0,-.14,0,.215,.33,.22,pants,l);
-  round(0,-.335,.055,.25,.14,.33,shoe,l,true,.065);legs.push(l);
-  let arm=root('arm');arm.parent=body;arm.position.set(sign*.27,.82,0);
-  sphere(0,-.10,0,.22,.28,.23,shirt,arm);
-  sphere(0,-.25,.015,.165,.22,.17,skin,arm);sphere(0,-.34,.035,.18,.17,.18,skin,arm);arms.push(arm);
+  let l=root('leg');l.parent=body;l.position.set(sign*.116,.43,0);
+  round(0,-.125,0,.205,.31,.21,pants,l,true,.085);
+  round(0,-.32,.04,.227,.14,.30,shoe,l,true,.065);
+  round(0,-.379,.04,.228,.042,.30,'#e6d9c4',l,false,.019);
+  round(0,-.27,.13,.13,.026,.10,staff?'#59736a':'#a2a5ac',l,false,.011);legs.push(l);
+  let arm=root('arm');arm.parent=body;arm.position.set(sign*.258,.84,0);
+  sphere(0,-.075,0,.22,.26,.23,shirt,arm);
+  round(0,-.175,0,.184,.075,.19,staff?'#ebf0d3':shirt,arm,true,.033);
+  sphere(0,-.255,.018,.155,.19,.165,skin,arm);
+  sphere(0,-.34,.034,.174,.155,.172,skin,arm);arms.push(arm);
  }
- sphere(0,.68,0,.59,.57,.40,shirt,body);
- round(0,.465,.01,.45,.12,.31,pants,body,true,.055);
+ round(0,.685,0,.49,.46,.35,shirt,body,true,.135);
+ sphere(0,.82,0,.54,.29,.38,shirt,body);
+ round(0,.46,0,.425,.105,.31,pants,body,true,.045);
+ sphere(0,.956,0,.19,.19,.19,skin,body);
  if(staff){
-  round(0,.72,.207,.055,.30,.025,'#f7e7cc',body,false,.01);
-  round(-.13,.76,.205,.14,.085,.025,'#fff4ce',body,false,.012);
-  round(0,.93,.13,.25,.075,.16,'#e6f4d6',body,true,.03);
- }
- sphere(0,1.16,0,.66,.61,.59,skin,body);
- for(let sign of [-1,1]){
-  sphere(sign*.31,1.14,0,.12,.17,.12,skin,body);
-  sphere(sign*.115,1.17,.281,.057,.075,.035,'#34433e',body);
-  sphere(sign*.17,1.095,.26,.093,.045,.022,'#eaa18c',body);
- }
- sphere(0,1.075,.291,.065,.025,.022,'#ad735f',body);
- if(staff){
-  sphere(0,1.39,-.02,.68,.30,.62,a===player?'#348d65':'#e2a153',body);
-  round(0,1.32,.27,.49,.065,.30,a===player?'#348d65':'#e2a153',body,true,.031);
-  round(0,1.39,.278,.14,.075,.022,'#f8f4dc',body,false,.01);
+  for(let sign of [-1,1]){let lap=round(sign*.079,.884,.178,.145,.09,.035,'#f5ebce',body,false,.015);lap.rotation.z=sign*.32}
+  round(0,.72,.181,.034,.25,.023,'#277251',body,false,.01);
+  round(-.128,.766,.186,.133,.086,.028,'#f6e4ae',body,false,.013);
+  round(-.13,.78,.204,.088,.015,.008,'#558878',body,false,.004);
+  round(0,.522,.163,.43,.042,.036,'#21785b',body,false,.018);
  }else{
-  sphere(0,1.39,-.052,.68,.32,.61,'#654d3c',body);
-  sphere(-.15,1.32,.19,.28,.19,.18,'#654d3c',body);
+  round(0,.894,.165,.18,.045,.025,'#d7d4c4',body,false,.01);
+  if(variant%2===0){round(.12,.744,.188,.12,.13,.03,shirt,body,false,.015);round(.12,.80,.206,.10,.019,.012,'#fff4dd',body,false,.005)}
  }
- let bagRoot=root('carry');bagRoot.parent=body;bagRoot.position.set(0,.60,.37);
- return {r,body,legs,arms,bagRoot,items:[],bagKey:'',x:a.x,y:a.y,phase:0,heading:0};
+ // Original rounded character head, separate hairline, subtle eyes and nose.
+ sphere(0,1.18,0,.56,.54,.54,skin,body);
+ for(let sign of [-1,1]){
+  sphere(sign*.267,1.16,.008,.102,.14,.105,skin,body);
+  sphere(sign*.104,1.196,.250,.044,.058,.023,'#3a3531',body);
+  sphere(sign*.104-.009,1.209,.262,.013,.016,.008,'#fff7e9',body);
+  let brow=round(sign*.104,1.255,.240,.070,.018,.017,hair,body,false,.008);brow.rotation.z=sign*.10;
+  sphere(sign*.155,1.13,.237,.064,.028,.012,'#dd9a82',body);
+ }
+ sphere(0,1.15,.267,.057,.06,.055,skin,body);
+ round(0,1.09,.247,.065,.015,.015,'#a66d58',body,false,.006);
+ sphere(0,1.37,-.059,.575,.27,.50,hair,body);
+ if(staff){
+  sphere(0,1.415,-.025,.59,.27,.54,cap,body);
+  round(0,1.365,.027,.57,.065,.52,cap,body,true,.031);
+  round(0,1.349,.245,.43,.055,.29,cap,body,true,.026);
+  round(0,1.425,.242,.117,.063,.023,'#fff0c9',body,false,.01);
+  round(0,1.425,.255,.048,.025,.008,cap,body,false,.004);
+ }else{
+  for(let sign of [-1,1])sphere(sign*.225,1.30,-.067,.16,.25,.29,hair,body);
+  sphere(variant%2?.11:-.11,1.34,.17,.30,.19,.20,hair,body);
+  if(variant===2)sphere(0,1.20,-.25,.37,.43,.25,hair,body);
+ }
+ let bagRoot=root('carry');bagRoot.parent=body;bagRoot.position.set(0,.60,.39);
+ if(a===player){let ring=mesh('CreateTorus','player-ring',{diameter:.89,thickness:.045,tessellation:48},0,.033,0,'#66d98b',r,false);ring.receiveShadows=false}
+ return {r,body,legs,arms,bagRoot,items:[],bagKey:'',x:a.x,y:a.y,phase:0,heading:0,swing:0,carry:0};
 }
-
-const actors=new Map();function syncActor(a,shirt,bag){let o=actors.get(a);if(!o){o=makeActor(a,shirt);actors.set(a,o)}let dx=a.x-o.x,dz=a.y-o.y,moving=Math.hypot(dx,dz)>.0005;if(moving){let wanted=Math.atan2(dx,dz),diff=Math.atan2(Math.sin(wanted-o.heading),Math.cos(wanted-o.heading));o.heading+=diff*.28;o.phase+=Math.hypot(dx,dz)*7}o.x=a.x;o.y=a.y;o.r.position.set(a.x,.04,a.y);o.r.rotation.y=o.heading;let swing=moving?Math.sin(o.phase)*.66:0;o.legs.forEach((l,i)=>l.rotation.x=swing*(i?1:-1));o.arms.forEach((l,i)=>{l.rotation.x=total(bag)?-1.12:-swing*(i?1:-1);l.rotation.z=total(bag)?(i?-.30:.30):0});o.body.position.y=moving?Math.abs(Math.sin(o.phase))*.045:Math.sin(performance.now()*.003)*.008;
-let key=bag.join(',');if(o.bagKey!==key){o.items.forEach(n=>n.dispose());o.items=[];o.bagKey=key;let k=0;bag.forEach((n,i)=>{for(let j=0;j<n&&k<8;j++){let item=root('carried');item.parent=o.bagRoot;carton(item,(k%2?1:-1)*.126,Math.floor(k/2)*.30,0,i);o.items.push(item);k++}})}}
+const actors=new Map();function syncActor(a,shirt,bag){let o=actors.get(a);if(!o){o=makeActor(a,shirt);actors.set(a,o)}let dx=a.x-o.x,dz=a.y-o.y,moving=Math.hypot(dx,dz)>.0005;if(moving){let wanted=Math.atan2(dx,dz),diff=Math.atan2(Math.sin(wanted-o.heading),Math.cos(wanted-o.heading));o.heading+=diff*.28;o.phase+=Math.hypot(dx,dz)*7}o.x=a.x;o.y=a.y;o.r.position.set(a.x,.04,a.y);o.r.rotation.y=o.heading;o.swing+=( (moving?Math.sin(o.phase)*.68:0)-o.swing)*.35;let swing=o.swing;o.carry+=((total(bag)?1:0)-o.carry)*.25;o.legs.forEach((l,i)=>l.rotation.x=swing*(i?1:-1));o.arms.forEach((l,i)=>{l.rotation.x=-1.27*o.carry-swing*(i?1:-1)*(1-o.carry);l.rotation.z=(i?-.27:.27)*o.carry});o.body.position.y=moving?Math.abs(Math.sin(o.phase))*.035:Math.sin(performance.now()*.003)*.007;o.body.rotation.z=swing*.038*(1-o.carry);
+let key=bag.join(',');if(o.bagKey!==key){o.items.forEach(n=>n.dispose());o.items=[];o.bagKey=key;let k=0;bag.forEach((n,i)=>{for(let j=0;j<n;j++){let item=root('carried');item.parent=o.bagRoot;carton(item,total(bag)===1?0:(k%2?1:-1)*.126,Math.floor(k/2)*.34,0,i);o.items.push(item);k++}})}}
 const fx=new Map();let camX=5.5,camY=5.5;
 function resize(){engine.resize();let aspect=engine.getRenderWidth()/engine.getRenderHeight();let hh=Math.max(6.6,7.9/aspect);camera.orthoTop=hh;camera.orthoBottom=-hh;camera.orthoLeft=-hh*aspect;camera.orthoRight=hh*aspect}
 addEventListener('resize',resize);resize();
